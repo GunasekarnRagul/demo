@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudioPro — Photo Studio OS</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    try {
+      const sp = new URLSearchParams(window.location.search);
+      if (!sp.has("invite") && !sp.has("client") && !localStorage.getItem("studiopro_session_v1")) {
+        window.location.replace("login.html");
+      }
+    } catch (_) { }
+  </script>
+</head>
+
+<body>
+  <div class="app" id="app-shell">
+    <!-- Fixed Left Sidebar -->
+    <aside class="sidebar" id="app-sidebar">
+      <div class="brand">
+        <div class="brand-left">
+          <div class="brandmark" aria-hidden="true">✦</div>
+          <span class="brand-title">StudioPro</span>
+        </div>
+        <button type="button" class="sidebar-toggle" id="sidebar-toggle-btn" title="Collapse sidebar" aria-label="Collapse sidebar" aria-expanded="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+      </div>
+
+      <div class="navlabel">Workspace</div>
+      <nav class="nav" id="nav" aria-label="Main navigation">
+        <button type="button" class="active" data-page="dashboard" title="Overview"><span>◫</span><span class="nav-text">Overview</span></button>
+        <button type="button" data-page="events" title="Events &amp; Bookings"><span>▦</span><span class="nav-text">Events &amp; Bookings</span></button>
+        <button type="button" data-page="staff" title="Staff &amp; Roles"><span>♙</span><span class="nav-text">Staff &amp; Roles</span></button>
+        <button type="button" data-page="gallery" title="Studio Gallery"><span>▤</span><span class="nav-text">Studio Gallery</span></button>
+        <button type="button" data-page="approval" title="Final Approval"><span>✓</span><span class="nav-text">Final Approval</span></button>
+        <button type="button" data-page="reports" title="Reports"><span>▥</span><span class="nav-text">Reports</span></button>
+        <button type="button" data-page="drive" title="Client Cloud Drive"><span>☁</span><span class="nav-text">Client Cloud Drive</span></button>
+      </nav>
+
+      <div class="sidebottom">
+        <div class="sideuser">
+          <div class="avatar" id="sidebar-avatar">OS</div>
+          <div class="sideuser-meta">
+            <b id="sidebar-user-name">Olive Studio</b>
+            <small id="sidebar-user-role">Owner account</small>
+          </div>
+        </div>
+        <div class="sideactions">
+          <a href="login.html" class="btn light" title="Switch account"><span class="sideact-ico" aria-hidden="true">⇄</span><span class="sideact-text">Switch</span></a>
+          <button type="button" id="logout-btn" class="btn soft" title="Sign Out"><span class="sideact-ico" aria-hidden="true">⏻</span><span class="sideact-text">Sign Out</span></button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main>
+      <div class="topbar">
+        <div class="crumb">Workspace / <b id="crumb">Overview</b></div>
+        <div class="topright">
+          <button type="button" id="reset-demo-btn" class="iconbtn" title="Reset demo data">Reset Demo</button>
+          <div class="workspace-menu" id="workspace-menu">
+            <button type="button" id="workspace-menu-btn" class="workspace-trigger" aria-expanded="false"
+              aria-haspopup="true">
+              <span class="avatar sm" id="topbar-avatar">OS</span>
+              <span class="workspace-trigger-text" id="workspace-studio-name">Olive Studio</span>
+              <span class="workspace-caret" aria-hidden="true">▾</span>
+            </button>
+            <div class="workspace-dropdown hidden" id="workspace-dropdown" role="menu">
+              <div class="dropdown-profile">
+                <div class="avatar" id="dropdown-avatar">OS</div>
+                <div class="dropdown-profile-info">
+                  <div class="dropdown-title-row">
+                    <b id="dropdown-studio-title">Olive Studio</b>
+                    <span class="dropdown-code-pill" id="dropdown-studio-code">OLV</span>
+                  </div>
+                  <small id="dropdown-user-meta">Studio Owner</small>
+                </div>
+              </div>
+
+              <div class="dropdown-divider"></div>
+
+              <div class="dropdown-list">
+                <a href="studio-setup.html" class="dropdown-item" id="edit-studio-link">
+                  <span class="dropdown-icon" aria-hidden="true">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="3" />
+                      <path
+                        d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                    </svg>
+                  </span>
+                  <span class="dropdown-item-text">
+                    <b>Studio Settings</b>
+                    <small>Profile, address, naming &amp; pricing</small>
+                  </span>
+                </a>
+
+                <button type="button" class="dropdown-item" id="dropdown-new-event-btn">
+                  <span class="dropdown-icon" aria-hidden="true">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="4" width="18" height="18" rx="2" />
+                      <line x1="16" y1="2" x2="16" y2="6" />
+                      <line x1="8" y1="2" x2="8" y2="6" />
+                      <line x1="3" y1="10" x2="21" y2="10" />
+                      <line x1="12" y1="14" x2="12" y2="18" />
+                      <line x1="10" y1="16" x2="14" y2="16" />
+                    </svg>
+                  </span>
+                  <span class="dropdown-item-text">
+                    <b>Schedule New Event</b>
+                    <small>Create shoot &amp; assign crew</small>
+                  </span>
+                </button>
+
+                <button type="button" class="dropdown-item" id="dropdown-drive-btn">
+                  <span class="dropdown-icon" aria-hidden="true">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z" />
+                    </svg>
+                  </span>
+                  <span class="dropdown-item-text">
+                    <b>Client Cloud Drive</b>
+                    <small>Albums &amp; storage plans</small>
+                  </span>
+                </button>
+              </div>
+
+              <div class="dropdown-divider"></div>
+
+              <div class="dropdown-footer">
+                <a href="login.html" class="dropdown-foot-btn">⇄ Switch Account</a>
+                <button type="button" id="dropdown-logout-btn" class="dropdown-foot-btn danger">Sign Out</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE 1: Overview -->
+      <section class="page active" id="dashboard">
+        <div class="heading">
+          <div>
+            <div class="eyebrow">Studio overview</div>
+            <h1 id="dashboard-greeting">Good afternoon, Studio Owner</h1>
+            <p class="sub" id="dashboard-subtitle">Here&apos;s what&apos;s happening across your studio today.</p>
+          </div>
+          <div class="head-actions" id="dashboard-head-actions">
+            <button type="button" class="btn light" id="open-staff-btn-1">＋ Add employee</button>
+            <button type="button" class="btn" id="open-booking-btn-1">＋ Create event</button>
+          </div>
+        </div>
+
+        <div class="stats" id="dash-stats"></div>
+
+        <div class="grid2">
+          <div class="panel">
+            <div class="panelhead">
+              <h3>Upcoming events</h3>
+              <button type="button" class="btn light sm" data-goto-page="events">View all</button>
+            </div>
+            <div id="upcoming-events-list"></div>
+          </div>
+
+          <div>
+            <div class="panel">
+              <div class="panelhead">
+                <h3>Team workload</h3>
+                <span class="muted">Active assignments</span>
+              </div>
+              <div id="team-workload-list"></div>
+            </div>
+
+            <div class="panel">
+              <div class="panelhead">
+                <h3>Quick actions</h3>
+              </div>
+              <div class="quick">
+                <button type="button" id="quick-new-booking"><span>＋</span><b>New booking</b></button>
+                <button type="button" data-goto-page="upload"><span>⇧</span><b>Upload photos</b></button>
+                <button type="button" data-goto-page="staff"><span>♙</span><b>Add staff</b></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 2: Events & Bookings -->
+      <section class="page" id="events">
+        <div class="heading">
+          <div>
+            <div class="eyebrow">Planning</div>
+            <h1>Events &amp; bookings</h1>
+            <p class="sub">Schedule shoots, manage client packages, and assign your team.</p>
+          </div>
+          <button type="button" class="btn" id="open-booking-btn-2">＋ New booking</button>
+        </div>
+
+        <div class="stats" id="event-stats"></div>
+
+        <div class="toolbar events-toolbar">
+          <div class="search-wrap">
+            <span class="search-ico" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+            </span>
+            <input id="event-search-input" class="search" placeholder="Search events or clients..." />
+          </div>
+
+          <div class="toolbar-right">
+            <select id="event-status-filter" class="search filter-select" aria-label="Filter by status">
+              <option value="all">All statuses</option>
+              <option value="Confirmed">Confirmed</option>
+              <option value="Preparation">Preparation</option>
+              <option value="Completed">Completed</option>
+            </select>
+
+            <!-- Custom FrameFlow Date Range Picker -->
+            <div class="date-picker-wrap" id="event-date-picker">
+              <button type="button" id="date-range-trigger" class="date-trigger" aria-expanded="false"
+                aria-haspopup="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="18" rx="2" />
+                  <line x1="16" y1="2" x2="16" y2="6" />
+                  <line x1="8" y1="2" x2="8" y2="6" />
+                  <line x1="3" y1="10" x2="21" y2="10" />
+                </svg>
+                <span id="date-range-label">All dates</span>
+                <span class="date-caret" aria-hidden="true">▾</span>
+              </button>
+
+              <div class="date-popover hidden" id="date-range-popover" role="dialog" aria-label="Select date range">
+                <div class="date-presets">
+                  <button type="button" class="date-preset-btn active" data-date-preset="all">All dates</button>
+                  <button type="button" class="date-preset-btn" data-date-preset="7d">Next 7 days</button>
+                  <button type="button" class="date-preset-btn" data-date-preset="30d">Next 30 days</button>
+                  <button type="button" class="date-preset-btn" data-date-preset="month">This month</button>
+                </div>
+                <div class="date-cal-head">
+                  <button type="button" id="cal-prev-btn" class="cal-nav-btn" aria-label="Previous month">‹</button>
+                  <b id="cal-month-label">December 2026</b>
+                  <button type="button" id="cal-next-btn" class="cal-nav-btn" aria-label="Next month">›</button>
+                </div>
+                <div class="date-cal-weekdays">
+                  <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+                </div>
+                <div class="date-cal-grid" id="cal-days-grid"></div>
+                <div class="date-popover-foot">
+                  <small class="muted" id="cal-range-hint">Click start &amp; end dates</small>
+                  <button type="button" id="event-date-clear" class="btn light sm">Reset</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel tablewrap">
+          <table class="table" id="eventTable">
+            <thead>
+              <tr>
+                <th>CLIENT / EVENT</th>
+                <th>SHOOT DATE</th>
+                <th>LOCATION</th>
+                <th>TEAM</th>
+                <th>PACKAGE</th>
+                <th>STATUS</th>
+                <th>ACTIONS</th>
+              </tr>
+            </thead>
+            <tbody id="event-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- PAGE 3: Staff & Roles -->
+      <section class="page" id="staff">
+        <div class="heading">
+          <div>
+            <div class="eyebrow">People</div>
+            <h1>Staff &amp; roles</h1>
+            <p class="sub">Manage your crew, separate employee logins, and event assignments.</p>
+          </div>
+          <div class="head-actions">
+            <select id="employee-switch-select" class="search hidden" aria-label="Switch employee dashboard"></select>
+            <button type="button" class="btn" id="open-staff-btn">＋ Add employee</button>
+          </div>
+        </div>
+
+        <div class="toolbar events-toolbar">
+          <div class="search-wrap">
+            <span class="search-ico" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+            </span>
+            <input id="staff-search-input" class="search" placeholder="Search staff or emails..." />
+          </div>
+
+          <div class="toolbar-right">
+            <select id="staff-role-filter" class="search filter-select" aria-label="Filter by role">
+              <option value="all">All roles</option>
+              <option value="Candid photographer">Candid photographer</option>
+              <option value="Traditional photographer">Traditional photographer</option>
+              <option value="Photo editor">Photo editor</option>
+              <option value="Album designer">Album designer</option>
+              <option value="Videographer">Videographer</option>
+            </select>
+
+            <div class="date-picker-wrap" id="staff-date-picker">
+              <button type="button" id="staff-date-trigger" class="date-trigger" aria-expanded="false"
+                aria-haspopup="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="18" rx="2" />
+                  <line x1="16" y1="2" x2="16" y2="6" />
+                  <line x1="8" y1="2" x2="8" y2="6" />
+                  <line x1="3" y1="10" x2="21" y2="10" />
+                </svg>
+                <span id="staff-date-label">All dates</span>
+                <span class="date-caret" aria-hidden="true">▾</span>
+              </button>
+
+              <div class="date-popover hidden" id="staff-date-popover" role="dialog"
+                aria-label="Select assigned shoot date range">
+                <div class="date-presets">
+                  <button type="button" class="date-preset-btn active" data-staff-preset="all">All dates</button>
+                  <button type="button" class="date-preset-btn" data-staff-preset="7d">Next 7 days</button>
+                  <button type="button" class="date-preset-btn" data-staff-preset="30d">Next 30 days</button>
+                  <button type="button" class="date-preset-btn" data-staff-preset="month">This month</button>
+                </div>
+                <div class="date-cal-head">
+                  <button type="button" id="staff-cal-prev" class="cal-nav-btn" aria-label="Previous month">‹</button>
+                  <b id="staff-cal-month">December 2026</b>
+                  <button type="button" id="staff-cal-next" class="cal-nav-btn" aria-label="Next month">›</button>
+                </div>
+                <div class="date-cal-weekdays">
+                  <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+                </div>
+                <div class="date-cal-grid" id="staff-cal-grid"></div>
+                <div class="date-popover-foot">
+                  <small class="muted" id="staff-cal-hint">Click start &amp; end dates</small>
+                  <button type="button" id="staff-date-clear" class="btn light sm">Reset</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel tablewrap">
+          <table class="table" id="staffTable">
+            <thead>
+              <tr>
+                <th>EMPLOYEE</th>
+                <th>ROLE</th>
+                <th>ASSIGNED EVENTS</th>
+                <th>ACCOUNT LOGIN</th>
+                <th>ACTION</th>
+              </tr>
+            </thead>
+            <tbody id="staff-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- PAGE 3B: Studio Gallery (File & Folder Structure) -->
+      <section class="page" id="gallery">
+        <div class="heading">
+          <div>
+            <div class="eyebrow">Media library</div>
+            <h1>Studio Gallery</h1>
+            <p class="sub">Browse client event folders, sub-folders, and photo files in one organized structure.</p>
+          </div>
+          <div class="head-actions">
+            <button type="button" class="btn light" id="gallery-new-folder-btn">＋ New folder</button>
+            <label class="btn">
+              ⇧ Add photos
+              <input id="gallery-upload-input" type="file" multiple accept="image/*" hidden />
+            </label>
+          </div>
+        </div>
+
+        <div class="panel gallery-shell">
+          <div class="gallery-toolbar">
+            <div class="gallery-breadcrumbs" id="gallery-breadcrumbs" aria-label="Folder path"></div>
+            <div class="gallery-toolbar-right">
+              <div class="search-wrap gallery-search">
+                <span class="search-ico" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                  </svg>
+                </span>
+                <input id="gallery-search-input" class="search" type="search"
+                  placeholder="Search folders or files..." />
+              </div>
+              <div class="gallery-view-toggle" role="group" aria-label="View mode">
+                <button type="button" class="gallery-view-btn active" id="gallery-view-grid" title="Grid view"
+                  aria-label="Grid view">▦</button>
+                <button type="button" class="gallery-view-btn" id="gallery-view-list" title="List view"
+                  aria-label="List view">☰</button>
+              </div>
+              <button type="button" class="tbl-icon-btn" id="gallery-ai-tools-btn" title="AI Photo Tools"
+                aria-label="Open AI Photo Tools">⋮</button>
+              <button type="button" class="tbl-icon-btn hidden" id="gallery-toolbar-chat-btn" title="Client &amp; Staff Messages"
+                aria-label="Open Client &amp; Staff Messages">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="gallery-new-folder-bar hidden" id="gallery-new-folder-bar">
+            <input type="text" id="gallery-new-folder-input" placeholder="Enter new folder name..." />
+            <button type="button" class="btn sm" id="gallery-create-folder-confirm">Create</button>
+            <button type="button" class="btn sm light" id="gallery-create-folder-cancel">Cancel</button>
+          </div>
+
+          <div class="gallery-split">
+            <aside class="gallery-tree" id="gallery-tree" aria-label="Folder tree"></aside>
+            <div class="gallery-browser" id="gallery-browser"></div>
+          </div>
+        </div>
+
+        <button type="button" class="gallery-chat-tab hidden" id="gallery-chat-tab-btn" title="Client &amp; Staff Messages" aria-label="Open Client &amp; Staff Messages">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <em class="chat-tab-badge" id="gallery-chat-count">0</em>
+        </button>
+      </section>
+
+      <!-- PAGE 7: Final Approval -->
+      <section class="page" id="approval">
+        <div class="heading">
+          <div>
+            <div class="eyebrow">Event completion</div>
+            <h1>Final 3-way sign-off</h1>
+            <p class="sub">Client clicks Done, Employee clicks Done, and Studio Owner closes the event to publish to
+              Client Cloud Drive.</p>
+          </div>
+          <span class="status warn" id="approval-summary-badge">0 of 3 approvals</span>
+        </div>
+
+        <div class="panel">
+          <h3 id="approval-event-title">Event</h3>
+          <p class="muted" id="approval-event-meta"></p>
+          <div class="steps">
+            <div class="step" id="s1"></div>
+            <div class="step" id="s2"></div>
+            <div class="step" id="s3"></div>
+          </div>
+          <div id="approval-chain-rows"></div>
+        </div>
+      </section>
+
+      <!-- PAGE 8: Client Cloud Drive -->
+      <section class="page" id="drive">
+        <div class="heading">
+          <div>
+            <div class="eyebrow">Client memories</div>
+            <h1>Client cloud drive</h1>
+            <p class="sub">View final photos across web or mobile, edit with built-in photo tools, organize folders, and
+              manage cloud plans.</p>
+          </div>
+          <div class="head-actions">
+            <div class="role-pills" role="group" aria-label="Device view">
+              <button type="button" class="role-pill active" data-device-mode="web">Web App</button>
+              <button type="button" class="role-pill" data-device-mode="mobile">Mobile App</button>
+            </div>
+            <button type="button" class="btn light" id="new-folder-btn">＋ New folder</button>
+            <button type="button" class="btn" id="share-drive-folder-btn">Share folder</button>
+          </div>
+        </div>
+
+        <div id="drive-preview-shell" class="drive-shell">
+          <div class="stats" id="drive-stats"></div>
+
+          <div class="panel">
+            <div class="panelhead">
+              <h3>Cloud storage subscription plans</h3>
+              <span class="muted">Monthly / yearly recurring plans</span>
+            </div>
+            <div class="drivegrid" id="drive-plans-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 9: Reports & Snapshots -->
+      <section class="page" id="reports">
+        <div class="heading">
+          <div>
+            <div class="eyebrow">Analytics &amp; audit trail</div>
+            <h1>Reports &amp; Snapshots</h1>
+            <p class="sub">Complete client event lifecycle from booking start to crew edits, approvals, and saved snapshots.</p>
+          </div>
+          <div class="head-actions">
+            <button type="button" class="btn light" id="export-report-csv-btn">⬇ Export CSV</button>
+            <button type="button" class="btn" id="save-report-snapshot-btn">Save Snapshot</button>
+          </div>
+        </div>
+
+        <div class="stats" id="reports-stats"></div>
+
+        <div class="toolbar events-toolbar">
+          <div class="search-wrap">
+            <span class="search-ico" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+            </span>
+            <input id="reports-search-input" class="search" placeholder="Search event, client, or staff..." />
+          </div>
+          <div class="toolbar-right">
+            <select id="reports-status-filter" class="search filter-select" aria-label="Filter report by status">
+              <option value="all">All statuses</option>
+              <option value="Confirmed">Confirmed</option>
+              <option value="Preparation">Preparation</option>
+              <option value="Completed">Completed</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="panel tablewrap" style="margin-bottom:20px;">
+          <table class="table" id="reportsTable">
+            <thead>
+              <tr>
+                <th>EVENT &amp; CLIENT</th>
+                <th>SHOOT DATE &amp; START</th>
+                <th>WORKED BY (CREW)</th>
+                <th>GALLERY &amp; EDITING</th>
+                <th>APPROVALS</th>
+                <th>ACTION</th>
+              </tr>
+            </thead>
+            <tbody id="reports-table-body"></tbody>
+          </table>
+        </div>
+
+        <div class="panel">
+          <div class="panelhead">
+            <div>
+              <h3>Saved Snapshots (<span id="snapshots-count">0</span>)</h3>
+              <small class="muted">Point-in-time records of all client events, staff assignments, and editing status.</small>
+            </div>
+          </div>
+          <div class="snapshot-list" id="reports-snapshots-list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Create / Edit Event Right-Side Drawer -->
+  <div class="modalback drawer" id="bookingModal" role="dialog" aria-modal="true" aria-labelledby="booking-modal-title">
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <div>
+          <h2 id="booking-modal-title">Create new event</h2>
+          <small class="muted">Schedule a shoot and assign your studio team.</small>
+        </div>
+        <button type="button" class="close" data-close-modal="bookingModal" aria-label="Close">✕</button>
+      </div>
+      <form id="booking-form" class="drawer-form">
+        <div class="drawer-body">
+          <div class="formgrid">
+            <div class="field full">
+              <label for="bname">Event name</label>
+              <input id="bname" placeholder="e.g. Priya &amp; Rahul Wedding" required />
+            </div>
+            <div class="field">
+              <label for="bclient">Client name</label>
+              <input id="bclient" placeholder="e.g. Priya Sharma" required />
+            </div>
+            <div class="field">
+              <label for="bphone">Client phone (private)</label>
+              <input id="bphone" type="tel" placeholder="+91 98765 43210" required />
+            </div>
+            <div class="field full">
+              <label for="bemail">Client email (private)</label>
+              <input id="bemail" type="email" placeholder="priya@example.com" required />
+            </div>
+            <div class="field">
+              <label for="bdate">Shoot date</label>
+              <input id="bdate" type="date" required />
+            </div>
+            <div class="field">
+              <label for="btime">Start time</label>
+              <input id="btime" type="time" value="09:00" required />
+            </div>
+            <div class="field">
+              <label for="bcost">Package cost ($)</label>
+              <input id="bcost" type="number" min="0" step="50" placeholder="2400" required />
+            </div>
+            <div class="field">
+              <label for="bvenue">Location / Venue</label>
+              <input id="bvenue" placeholder="Grand Palace" required />
+            </div>
+            <div class="field full">
+              <label for="bstatus">Booking status</label>
+              <select id="bstatus">
+                <option value="Preparation">Preparation</option>
+                <option value="Confirmed">Confirmed (auto-creates Gallery folder)</option>
+              </select>
+            </div>
+            <div class="field full">
+              <label>Team &amp; individual Gallery permissions</label>
+              <div class="perm-matrix-wrap">
+                <div class="perm-matrix-head">
+                  <span>Member / Client</span>
+                  <span title="View">View</span>
+                  <span title="Download">Down</span>
+                  <span title="Upload">Upload</span>
+                  <span title="Replace">Repl</span>
+                  <span title="Delete">Del</span>
+                </div>
+                <div id="assign-staff-checkboxes" class="perm-matrix-body"></div>
+                <div id="event-gallery-permissions" class="perm-matrix-client"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="drawer-footer">
+          <button type="button" class="btn light" data-close-modal="bookingModal">Cancel</button>
+          <button type="submit" class="btn" id="booking-submit-btn">Create event</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add / Edit Staff Right-Side Drawer -->
+  <div class="modalback drawer" id="staffModal" role="dialog" aria-modal="true" aria-labelledby="staff-modal-title">
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <div>
+          <h2 id="staff-modal-title">Add team member</h2>
+          <small class="muted">Create or update an employee login and role.</small>
+        </div>
+        <button type="button" class="close" data-close-modal="staffModal" aria-label="Close">✕</button>
+      </div>
+      <form id="staff-form" class="drawer-form">
+        <div class="drawer-body">
+          <!-- Step 1: Basic & HR Portal Details -->
+          <div id="staff-step-basic">
+            <div class="formgrid">
+              <div class="field full">
+                <label for="sname">Full name</label>
+                <input id="sname" placeholder="Employee name" required />
+              </div>
+              <div class="field">
+                <label for="srole">Role</label>
+                <select id="srole">
+                  <option>Candid photographer</option>
+                  <option>Traditional photographer</option>
+                  <option>Photo editor</option>
+                  <option>Album designer</option>
+                  <option>Videographer</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="sempcode">Employee ID</label>
+                <input id="sempcode" placeholder="EMP-004" />
+              </div>
+              <div class="field full">
+                <label for="semail">Staff login email</label>
+                <input id="semail" type="email" placeholder="name@studio.com" required />
+              </div>
+              <div class="field">
+                <label for="spass">Staff password</label>
+                <input id="spass" type="text" value="staff123" required />
+              </div>
+              <div class="field">
+                <label for="sphone">Phone / WhatsApp</label>
+                <input id="sphone" type="tel" placeholder="+91 98765 43210" />
+              </div>
+              <div class="field">
+                <label for="sdept">Department</label>
+                <select id="sdept">
+                  <option>Field Shoot</option>
+                  <option>Post-Production</option>
+                  <option>Client Relations</option>
+                  <option>Studio Operations</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="stype">Employment type</label>
+                <select id="stype">
+                  <option>Full-time</option>
+                  <option>Part-time</option>
+                  <option>Freelance</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="sjoin">Joining date</label>
+                <input id="sjoin" type="date" />
+              </div>
+              <div class="field">
+                <label for="ssalary">Salary / Shoot rate</label>
+                <input id="ssalary" placeholder="$1,800/mo" />
+              </div>
+            </div>
+            <div class="notice" style="margin-top:14px;margin-bottom:14px;">
+              Employees use their login to see only events assigned to them; client phone &amp; email stay hidden.
+            </div>
+            <button type="button" class="btn light full-width" id="staff-add-creds-btn">＋ Add Credentials &amp; Role Access</button>
+          </div>
+
+          <!-- Step 2: Role-Based Access & Store Token Link -->
+          <div id="staff-step-creds" class="hidden">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+              <button type="button" class="btn sm light" id="staff-back-basic-btn">← Back to HR details</button>
+              <span class="muted" style="font-size:12px;">Role-Based Access</span>
+            </div>
+
+            <div class="field full" style="margin-bottom:14px;">
+              <label>Allowed workspace sections</label>
+              <div id="staff-access-checkboxes" class="chip-checkboxes"></div>
+            </div>
+
+            <div class="formgrid">
+              <div class="field">
+                <label for="sstoreid">Store ID</label>
+                <input id="sstoreid" readonly />
+              </div>
+              <div class="field">
+                <label for="stoken">Access Token</label>
+                <input id="stoken" readonly />
+              </div>
+              <div class="field">
+                <label for="stokenexpiry">Schedule Token Expiry</label>
+                <select id="stokenexpiry">
+                  <option value="none">No expiry</option>
+                  <option value="24h">24 hours</option>
+                  <option value="7d" selected>7 days</option>
+                  <option value="30d">30 days</option>
+                  <option value="custom">Custom date</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="stokenexpirydate">Expiry Date</label>
+                <input id="stokenexpirydate" type="date" />
+              </div>
+            </div>
+
+            <div style="margin-top:12px;display:flex;gap:8px;">
+              <button type="button" class="btn full-width" id="staff-gen-link-btn">Generate Invite Link &amp; Token</button>
+            </div>
+
+            <div id="staff-invite-box" class="detail-card hidden" style="margin-top:14px;">
+              <h4>Shareable Employee Invite</h4>
+              <div class="field full">
+                <label for="staff-invite-link">Invite link (includes Store ID)</label>
+                <input id="staff-invite-link" readonly />
+              </div>
+              <div style="display:flex;gap:8px;margin-top:4px;">
+                <button type="button" class="btn sm light" id="staff-copy-link-btn">Copy Link</button>
+                <button type="button" class="btn sm" id="staff-preview-invite-btn">Open Invite Dialog</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="drawer-footer">
+          <button type="button" class="btn light" data-close-modal="staffModal">Cancel</button>
+          <button type="submit" class="btn" id="staff-submit-btn">Add employee</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Employee Invite & Token Verification Dialog -->
+  <div class="modalback" id="empInviteModal" role="dialog" aria-modal="true" aria-labelledby="invite-modal-title">
+    <div class="modalcard invite-card">
+      <div class="invite-head">
+        <div class="invite-brand">
+          <div class="brandmark" aria-hidden="true">✦</div>
+          <div>
+            <div class="invite-eyebrow">Store Workspace Invite</div>
+            <h2 id="invite-modal-title"><span id="inv-store-name">Olive Studio</span></h2>
+            <div class="invite-submeta">
+              <span class="invite-store-pill" id="inv-store-id">OLV-01</span>
+              <span class="muted" id="inv-store-city">Studio Workspace</span>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="close" data-close-modal="empInviteModal" aria-label="Close">✕</button>
+      </div>
+
+      <div class="invite-body">
+        <div class="invite-emp-grid">
+          <div class="invite-emp-cell">
+            <span>Invited Employee</span>
+            <b id="inv-emp-name">—</b>
+          </div>
+          <div class="invite-emp-cell">
+            <span>Assigned Role</span>
+            <b id="inv-emp-role">—</b>
+          </div>
+        </div>
+
+        <div class="field full invite-token-field">
+          <label for="invite-token-input">Access Token</label>
+          <div class="invite-token-wrap">
+            <span class="invite-token-ico" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+            </span>
+            <input id="invite-token-input" placeholder="Enter token (e.g. tok_8f3a9k21)" autocomplete="off" />
+          </div>
+          <small id="invite-token-error" class="invite-token-err hidden"></small>
+        </div>
+      </div>
+
+      <div class="invite-foot">
+        <button type="button" class="btn light" data-close-modal="empInviteModal">Cancel</button>
+        <button type="button" class="btn" id="invite-verify-btn">Verify &amp; Open Workspace →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Photo Tools Right-Side Drawer -->
+  <div class="modalback drawer" id="aiToolsDrawer" role="dialog" aria-modal="true"
+    aria-labelledby="ai-drawer-title">
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <div>
+          <h2 id="ai-drawer-title">AI Photo Tools</h2>
+          <small class="muted" id="ai-drawer-subtitle">Scan raw photos, validate shots, and publish curated folder for client.</small>
+        </div>
+        <button type="button" class="close" data-close-modal="aiToolsDrawer" aria-label="Close">✕</button>
+      </div>
+      <div class="drawer-body" id="ai-drawer-body"></div>
+      <div class="drawer-footer">
+        <button type="button" class="btn light" data-close-modal="aiToolsDrawer">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Client & Employee Photo Edit Chat Right-Side Drawer -->
+  <div class="modalback drawer" id="galleryChatDrawer" role="dialog" aria-modal="true"
+    aria-labelledby="gchat-drawer-title">
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <div>
+          <h2 id="gchat-drawer-title">Client &amp; Staff Chat</h2>
+          <small class="muted" id="gchat-drawer-subtitle">Click a photo to request an edit or reply to the client.</small>
+        </div>
+        <button type="button" class="close" data-close-modal="galleryChatDrawer" aria-label="Close">✕</button>
+      </div>
+      <div class="drawer-body gchat-body">
+        <div class="detail-card">
+          <h4>Select photo to tag for edit</h4>
+          <div class="gchat-photo-strip" id="gchat-photo-strip"></div>
+          <small class="muted" id="gchat-target-label">No photo tagged (click any photo above)</small>
+        </div>
+        <div class="gchat-messages" id="gchat-messages"></div>
+      </div>
+      <div class="drawer-footer gchat-footer">
+        <button type="button" class="btn light sm" id="gchat-voice-btn" title="Record voice reply">🎙 Voice</button>
+        <span class="muted hidden" id="gchat-record-timer" style="font-size:12px;font-weight:700;">0:00</span>
+        <input type="text" id="gchat-input" placeholder="Write edit request or reply..." />
+        <button type="button" class="btn" id="gchat-send-btn">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Read-Only Details Right-Side Drawer -->
+  <div class="modalback drawer" id="detailsDrawer" role="dialog" aria-modal="true"
+    aria-labelledby="details-drawer-title">
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <div>
+          <h2 id="details-drawer-title">Details</h2>
+          <small class="muted" id="details-drawer-subtitle">Read-only overview</small>
+        </div>
+        <button type="button" class="close" data-close-modal="detailsDrawer" aria-label="Close">✕</button>
+      </div>
+      <div class="drawer-body" id="details-drawer-body"></div>
+      <div class="drawer-footer">
+        <button type="button" class="btn light" data-close-modal="detailsDrawer">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Built-In Photo Viewer & Editor Modal -->
+  <div class="modalback" id="photo-editor-modal" role="dialog" aria-modal="true" aria-labelledby="editor-modal-title">
+    <div class="modal modal-lg">
+      <div class="modalhead">
+        <div>
+          <h2 id="editor-modal-title">Photo viewer &amp; built-in tools</h2>
+          <small class="muted" id="editor-photo-subtitle"></small>
+        </div>
+        <button type="button" class="close" data-close-modal="photo-editor-modal" aria-label="Close">✕</button>
+      </div>
+      <div class="editor-layout">
+        <div class="editor-stage">
+          <img id="editor-preview-img" src="" alt="Preview" />
+          <div class="head-actions">
+            <button type="button" class="btn light sm" id="viewer-prev-btn">← Prev</button>
+            <span id="viewer-counter" style="color:#fff;font-size:12px;">1 / 1</span>
+            <button type="button" class="btn light sm" id="viewer-next-btn">Next →</button>
+          </div>
+        </div>
+        <div class="editor-controls">
+          <div class="head-actions">
+            <button type="button" class="btn light sm preset-btn" data-preset="original">Original</button>
+            <button type="button" class="btn light sm preset-btn" data-preset="warm">Warm</button>
+            <button type="button" class="btn light sm preset-btn" data-preset="vivid">Vivid</button>
+            <button type="button" class="btn light sm preset-btn" data-preset="bw">B&amp;W</button>
+          </div>
+          <div class="slider-row">
+            <label>Brightness <span id="val-brightness">100%</span></label>
+            <input id="edit-brightness" type="range" min="60" max="150" value="100" />
+          </div>
+          <div class="slider-row">
+            <label>Contrast <span id="val-contrast">100%</span></label>
+            <input id="edit-contrast" type="range" min="60" max="150" value="100" />
+          </div>
+          <div class="slider-row">
+            <label>Saturation <span id="val-saturate">100%</span></label>
+            <input id="edit-saturate" type="range" min="0" max="180" value="100" />
+          </div>
+          <div class="head-actions">
+            <button type="button" class="btn soft sm" id="rotate-photo-btn">Rotate 90°</button>
+            <button type="button" class="btn light sm" id="reset-photo-edit-btn">Reset</button>
+          </div>
+          <div class="modalactions" style="margin-top:auto;">
+            <button type="button" class="btn light sm" id="download-edited-btn">Download PNG</button>
+            <button type="button" class="btn sm" id="save-photo-edit-btn">Save to drive</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="auth.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>

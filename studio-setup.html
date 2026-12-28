@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Add Studio Details — StudioPro</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    try {
+      if (!localStorage.getItem("studiopro_session_v1")) {
+        window.location.replace("login.html");
+      }
+    } catch (_) {}
+  </script>
+</head>
+<body class="setup-body">
+  <!-- Full-width Clean Top Navbar -->
+  <header class="setup-navbar">
+    <div class="setup-navbar-inner">
+      <div class="setup-brand-group">
+        <div class="brand">
+          <div class="brandmark" aria-hidden="true">✦</div>
+          <span>StudioPro</span>
+        </div>
+        <span class="setup-crumb">/ Studio Setup</span>
+      </div>
+      <div class="setup-nav-actions">
+        <a href="index.html#dashboard" class="setup-skip-link">Skip to dashboard →</a>
+        <span class="setup-vdivider" aria-hidden="true"></span>
+        <button type="button" id="setup-logout-btn" class="btn light sm">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="setup-shell">
+    <div id="setup-alert" class="auth-alert hidden" role="alert"></div>
+
+    <!-- Left Sidebar + Right Form Layout -->
+    <div class="setup-workspace">
+      <!-- Left Navigation & Live Studio Preview -->
+      <aside class="setup-sidebar">
+        <div class="setup-nav-card">
+          <div class="navlabel" style="padding:2px 6px;">Studio sections</div>
+          <button type="button" class="setup-step-btn active" data-step-nav="1">
+            <span class="setup-num">1</span>
+            <span class="setup-step-meta">
+              <b>Identity &amp; specialty</b>
+              <small>Studio name, bio &amp; crew</small>
+            </span>
+          </button>
+          <button type="button" class="setup-step-btn" data-step-nav="2">
+            <span class="setup-num">2</span>
+            <span class="setup-step-meta">
+              <b>Contact &amp; location</b>
+              <small>Email, phone &amp; address</small>
+            </span>
+          </button>
+          <button type="button" class="setup-step-btn" data-step-nav="3">
+            <span class="setup-num">3</span>
+            <span class="setup-step-meta">
+              <b>Packages &amp; settings</b>
+              <small>Pricing, hours &amp; automation</small>
+            </span>
+          </button>
+        </div>
+
+        <div class="setup-live-card" aria-label="Live studio profile preview">
+          <small>Live studio card</small>
+          <strong id="preview-studio-name">Your Photo Studio</strong>
+          <p id="preview-studio-tagline">Timeless Wedding &amp; Candid Photography</p>
+          <div class="setup-live-chips">
+            <span class="setup-live-chip" id="preview-studio-code">OLV</span>
+            <span class="setup-live-chip" id="preview-studio-city">City pending</span>
+            <span class="setup-live-chip" id="preview-studio-price">$1,500+</span>
+            <span class="setup-live-chip" id="preview-naming-pattern">{Client}_{Event}_{001}</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right Collapsible / Step-by-Step Studio Form -->
+      <form id="studio-setup-form" class="setup-form" novalidate>
+        <!-- Section 1: Studio Identity & Specialty -->
+        <section class="setup-section" data-step-panel="1">
+          <div class="setup-section-head">
+            <div class="setup-section-title">
+              <div class="setup-num">1</div>
+              <div>
+                <h2>Studio identity &amp; specialty</h2>
+                <p class="muted">Basic details shown across invoices, client portals, and team workspaces.</p>
+              </div>
+            </div>
+            <button type="button" class="btn light sm" data-toggle-section="1">Hide</button>
+          </div>
+
+          <div class="setup-section-body">
+            <div class="formgrid">
+              <div class="field">
+                <label for="setup-studio-name">Photo Studio Name</label>
+                <input id="setup-studio-name" type="text" placeholder="e.g. Olive Studio" />
+              </div>
+
+              <div class="field">
+                <label for="setup-owner-name">Studio Owner Name</label>
+                <input id="setup-owner-name" type="text" placeholder="e.g. Ananya Verma" />
+              </div>
+
+              <div class="field full">
+                <label for="setup-tagline">Studio Tagline / Bio</label>
+                <input id="setup-tagline" type="text" placeholder="e.g. Timeless Wedding, Candid &amp; Portrait Storytelling" />
+              </div>
+            </div>
+
+            <div class="setup-grid-3">
+              <div class="field">
+                <label for="setup-category">Primary Specialty</label>
+                <select id="setup-category">
+                  <option value="Weddings &amp; Events">Weddings &amp; Events</option>
+                  <option value="Candid &amp; Portraits">Candid &amp; Portraits</option>
+                  <option value="Commercial &amp; Product">Commercial &amp; Product</option>
+                  <option value="Full-Service Studio">Full-Service Studio</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="setup-team-size">Studio Team Size</label>
+                <select id="setup-team-size">
+                  <option value="1-2 members">Solo / Duo (1–2)</option>
+                  <option value="3-6 members" selected>Small Crew (3–6)</option>
+                  <option value="7+ members">Full Studio (7+)</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="setup-years">Years in Business</label>
+                <input id="setup-years" type="number" value="3" placeholder="3" />
+              </div>
+            </div>
+
+            <div class="formgrid">
+              <div class="field">
+                <label for="setup-studio-code">Studio ID Prefix / Code</label>
+                <input id="setup-studio-code" type="text" value="OLV" placeholder="e.g. OLV (OLV-2026-001)" />
+              </div>
+
+              <div class="field">
+                <label for="setup-coverage">Service Coverage Pattern</label>
+                <select id="setup-coverage">
+                  <option value="Local City Only">Local City Only</option>
+                  <option value="Statewide" selected>Statewide / Regional</option>
+                  <option value="Nationwide">Pan-Country / Nationwide</option>
+                  <option value="Destination Worldwide">Destination Worldwide</option>
+                </select>
+              </div>
+
+              <div class="field full">
+                <label>Services Offered</label>
+                <div class="chip-checkboxes" id="setup-services-group">
+                  <label class="chip-check"><input type="checkbox" name="studioServices" value="Candid Photography" checked /><span>Candid Photography</span></label>
+                  <label class="chip-check"><input type="checkbox" name="studioServices" value="Traditional Photography" checked /><span>Traditional Photo</span></label>
+                  <label class="chip-check"><input type="checkbox" name="studioServices" value="Cinematic Video" checked /><span>Cinematic Video</span></label>
+                  <label class="chip-check"><input type="checkbox" name="studioServices" value="Drone &amp; Aerial" /><span>Drone / Aerial</span></label>
+                  <label class="chip-check"><input type="checkbox" name="studioServices" value="Pre-Wedding Shoots" checked /><span>Pre-Wedding</span></label>
+                  <label class="chip-check"><input type="checkbox" name="studioServices" value="Album Printing" checked /><span>Album Printing</span></label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: Contact & Location -->
+        <section class="setup-section hidden" data-step-panel="2">
+          <div class="setup-section-head">
+            <div class="setup-section-title">
+              <div class="setup-num">2</div>
+              <div>
+                <h2>Contact &amp; studio location</h2>
+                <p class="muted">Used for studio communications and booking records.</p>
+              </div>
+            </div>
+            <button type="button" class="btn light sm" data-toggle-section="2">Hide</button>
+          </div>
+
+          <div class="setup-section-body">
+            <div class="setup-grid-3">
+              <div class="field">
+                <label for="setup-email">Studio Email</label>
+                <input id="setup-email" type="text" placeholder="hello@studiopro.app" />
+              </div>
+
+              <div class="field">
+                <label for="setup-phone">Studio Phone / WhatsApp</label>
+                <input id="setup-phone" type="tel" placeholder="+91 98765 43210" />
+              </div>
+
+              <div class="field">
+                <label for="setup-website">Website or Portfolio URL</label>
+                <input id="setup-website" type="text" placeholder="https://olivestudio.com" />
+              </div>
+            </div>
+
+            <div class="formgrid">
+              <div class="field full">
+                <label for="setup-address">Studio Street Address</label>
+                <input id="setup-address" type="text" placeholder="14 Park Avenue, Studio Floor 2" />
+              </div>
+            </div>
+
+            <div class="setup-grid-3">
+              <div class="field">
+                <label for="setup-city">City</label>
+                <input id="setup-city" type="text" placeholder="Bengaluru" />
+              </div>
+
+              <div class="field">
+                <label for="setup-state">State / Country</label>
+                <input id="setup-state" type="text" placeholder="Karnataka, India" />
+              </div>
+
+              <div class="field">
+                <label for="setup-postal">Postal / ZIP Code</label>
+                <input id="setup-postal" type="text" placeholder="560001" />
+              </div>
+            </div>
+
+            <div class="formgrid">
+              <div class="field">
+                <label for="setup-instagram">Instagram Handle</label>
+                <input id="setup-instagram" type="text" placeholder="@olivestudio" />
+              </div>
+
+              <div class="field">
+                <label for="setup-sender-name">Client Link Sender Name</label>
+                <input id="setup-sender-name" type="text" placeholder="Olive Studio Gallery" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 3: Pricing, Hours & Workflow Preferences -->
+        <section class="setup-section hidden" data-step-panel="3">
+          <div class="setup-section-head">
+            <div class="setup-section-title">
+              <div class="setup-num">3</div>
+              <div>
+                <h2>Packages, hours &amp; workflow settings</h2>
+                <p class="muted">Configure default currency, starting shoot price, studio hours, and automated tools.</p>
+              </div>
+            </div>
+            <button type="button" class="btn light sm" data-toggle-section="3">Hide</button>
+          </div>
+
+          <div class="setup-section-body">
+            <div class="setup-grid-3">
+              <div class="field">
+                <label for="setup-currency">Default Currency</label>
+                <select id="setup-currency">
+                  <option value="$">$ USD</option>
+                  <option value="₹">₹ INR</option>
+                  <option value="€">€ EUR</option>
+                  <option value="£">£ GBP</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="setup-base-price">Starting Package Price</label>
+                <input id="setup-base-price" type="number" value="1500" placeholder="1500" />
+              </div>
+
+              <div class="field">
+                <label for="setup-tax-id">GST / Tax ID (Optional)</label>
+                <input id="setup-tax-id" type="text" placeholder="29ABCDE1234F1Z5" />
+              </div>
+            </div>
+
+            <div class="setup-grid-3">
+              <div class="field">
+                <label for="setup-naming-pattern">File &amp; Album Naming Pattern</label>
+                <select id="setup-naming-pattern">
+                  <option value="{Client}_{Event}_{001}">{Client}_{Event}_{001}</option>
+                  <option value="{Date}_{StudioCode}_{001}">{Date}_{StudioCode}_{001}</option>
+                  <option value="IMG_{0001}">IMG_{0001} (Sequential)</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="setup-watermark">Proof Watermark Pattern</label>
+                <select id="setup-watermark">
+                  <option value="Corner Studio Logo">Corner Studio Logo</option>
+                  <option value="Diagonal Proof Text">Diagonal Proof Text</option>
+                  <option value="Clean (No Watermark)">Clean (No Watermark)</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="setup-deposit">Advance Booking Deposit</label>
+                <select id="setup-deposit">
+                  <option value="25%">25% Advance</option>
+                  <option value="30%" selected>30% Advance</option>
+                  <option value="50%">50% Advance</option>
+                  <option value="100%">100% Upfront</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="setup-grid-3">
+              <div class="field">
+                <label for="setup-turnaround">Album Turnaround (Days)</label>
+                <input id="setup-turnaround" type="number" value="14" placeholder="14" />
+              </div>
+
+              <div class="field">
+                <label for="setup-pick-limit">Default Client Pick Limit</label>
+                <input id="setup-pick-limit" type="number" value="120" placeholder="120" />
+              </div>
+
+              <div class="field">
+                <label for="setup-open-time">Studio Hours (Open – Close)</label>
+                <div style="display:flex;gap:6px;">
+                  <input id="setup-open-time" type="time" value="09:00" aria-label="Opening time" />
+                  <input id="setup-close-time" type="time" value="20:00" aria-label="Closing time" />
+                </div>
+              </div>
+            </div>
+
+            <div class="formgrid">
+              <div class="field full">
+                <label>Automated Studio Features</label>
+                <div class="chip-checkboxes">
+                  <label class="chip-check">
+                    <input id="pref-autosort" type="checkbox" checked />
+                    <span>Auto-flag blur, duplicates &amp; color issues</span>
+                  </label>
+                  <label class="chip-check">
+                    <input id="pref-privacy" type="checkbox" checked />
+                    <span>Hide client phone &amp; email from staff</span>
+                  </label>
+                  <label class="chip-check">
+                    <input id="pref-drive" type="checkbox" checked />
+                    <span>Enable Client Cloud Drive subscriptions</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Bottom Action Bar -->
+        <div class="setup-actions">
+          <button type="button" id="prev-step-btn" class="btn light hidden">← Back</button>
+          <span class="muted" id="setup-helper-note">Fill Step 1 details, then continue to Contact &amp; Location.</span>
+          <div class="head-actions">
+            <button type="button" id="next-step-btn" class="btn soft">Next Step →</button>
+            <button type="submit" id="save-studio-btn" class="btn">Save Studio &amp; Go to Main Page →</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="auth.js"></script>
+  <script>
+    window.StudioAuth.initStudioSetupPage();
+  </script>
+</body>
+</html>
