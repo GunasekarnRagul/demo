@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudioPro Drive — Private Client Folder</title>
+  <link rel="stylesheet" href="drive.css" />
+</head>
+
+<body>
+  <div class="drive-app" id="drv-app-shell">
+    <!-- Top Drive Header with Folder Name -->
+    <header class="drive-topbar">
+      <div class="drive-brand">
+        <div class="drive-brandmark" aria-hidden="true">☁</div>
+        <div>
+          <b id="drv-folder-header-name">Client Folder</b>
+          <small id="drv-studio-sub">Olive Studio · Private Drive</small>
+        </div>
+      </div>
+
+      <div class="drive-top-actions">
+        <button type="button" class="btn light sm" id="drv-share-family-btn">↗ Share Family Link</button>
+        <button type="button" class="btn sm" id="drv-confirm-sel-btn">Confirm Selection (<span id="drv-sel-count">0</span>)</button>
+        <button type="button" class="btn soft sm" id="drv-approve-album-btn">✓ Approve Album</button>
+      </div>
+    </header>
+
+    <!-- Main Drive Content (Folders & Files + Messages) -->
+    <main class="drive-main">
+      <div class="drive-workspace">
+        <section class="drive-panel">
+          <div class="drive-panel-head">
+            <div>
+              <h2 id="drv-folder-name">05 · AI Curated (Client Ready)</h2>
+              <small class="muted">Click a photo to mark favorite, or click <strong>Draw &amp; Note</strong> to request edits.</small>
+            </div>
+            <div class="drive-filter-pills">
+              <button type="button" class="btn light sm" id="drv-select-all-btn">Select All</button>
+              <button type="button" class="btn light sm" id="drv-clear-sel-btn">Clear</button>
+              <button type="button" class="filter-pill active" data-drv-filter="all">All (<span id="drv-count-all">0</span>)</button>
+              <button type="button" class="filter-pill" data-drv-filter="selected">Selected (<span id="drv-count-sel">0</span>)</button>
+            </div>
+          </div>
+
+          <div class="drive-photo-grid" id="drv-photo-grid"></div>
+        </section>
+
+        <!-- Client <-> Employee Feedback & Messages Panel -->
+        <aside class="drive-feedback-panel">
+          <div class="drive-panel-head">
+            <div>
+              <h3>Edit Feedback &amp; Messages</h3>
+              <small class="muted">Drawings, comments &amp; voice notes synced with your editor.</small>
+            </div>
+          </div>
+          <div class="drive-feedback-list" id="drv-feedback-list"></div>
+          <div class="drv-chat-composer">
+            <button type="button" class="btn light sm" id="drv-panel-voice-btn" title="Record voice message">🎙</button>
+            <span class="muted hidden" id="drv-panel-voice-timer" style="font-size:11.5px;font-weight:700;">0:00</span>
+            <input type="text" id="drv-panel-msg-input" placeholder="Message your editor..." />
+            <button type="button" class="btn sm" id="drv-panel-send-btn">Send</button>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <!-- Studio Code & Token Security Verification Popup -->
+  <div class="modalback show" id="drvAuthModal" role="dialog" aria-modal="true" aria-labelledby="drv-auth-title">
+    <div class="modalcard drv-auth-card">
+      <div class="drv-auth-head">
+        <div class="drv-brandmark" aria-hidden="true">🔒</div>
+        <div>
+          <div class="drv-auth-eyebrow">Protected Client Drive</div>
+          <h2 id="drv-auth-title">Olive Studio</h2>
+          <div class="drv-auth-meta">
+            <span class="drv-store-pill" id="drv-auth-store-code">OLV-01</span>
+            <span class="muted" id="drv-auth-folder-label">Private Album</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="drv-auth-body">
+        <div class="drv-auth-info">
+          <div><span>Client</span><b id="drv-auth-client-name">Client</b></div>
+          <div><span>Folder</span><b id="drv-auth-album-name">Curated Photos</b></div>
+        </div>
+
+        <div class="field">
+          <label for="drv-auth-token-input">Enter Access Token</label>
+          <input id="drv-auth-token-input" placeholder="Enter token (e.g. prv_m8k29a)" autocomplete="off" />
+          <small id="drv-auth-error" class="drv-auth-err hidden"></small>
+        </div>
+      </div>
+
+      <div class="drv-auth-foot">
+        <button type="button" class="btn" id="drv-auth-verify-btn">Verify Token &amp; Open Folder →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Photo Review, Canvas Draw & Voice Feedback Modal -->
+  <div class="modalback" id="drvAnnotateModal" role="dialog" aria-modal="true" aria-labelledby="drv-ann-title">
+    <div class="modalcard drv-ann-card">
+      <div class="drv-ann-head">
+        <div>
+          <h2 id="drv-ann-title">Review &amp; Draw Feedback</h2>
+          <small class="muted" id="drv-ann-subtitle">Draw directly on the photo, add a comment, or record a voice note.</small>
+        </div>
+        <button type="button" class="close" id="drv-ann-close" aria-label="Close">✕</button>
+      </div>
+
+      <div class="drv-ann-body">
+        <div class="drv-canvas-col">
+          <div class="drv-draw-toolbar">
+            <span class="muted" style="font-size:12px;font-weight:600;">Draw issue:</span>
+            <button type="button" class="color-dot active" data-brush-color="#e11d48" style="background:#e11d48;" title="Red"></button>
+            <button type="button" class="color-dot" data-brush-color="#f59e0b" style="background:#f59e0b;" title="Amber"></button>
+            <button type="button" class="color-dot" data-brush-color="#ffffff" style="background:#ffffff;border:1px solid #cbd5e1;" title="White"></button>
+            <button type="button" class="color-dot" data-brush-color="#356b50" style="background:#356b50;" title="Green"></button>
+            <button type="button" class="btn light sm" id="drv-undo-draw-btn">Undo</button>
+            <button type="button" class="btn light sm" id="drv-clear-draw-btn">Clear</button>
+          </div>
+          <div class="drv-canvas-wrap">
+            <canvas id="drv-draw-canvas" width="640" height="440"></canvas>
+          </div>
+        </div>
+
+        <div class="drv-form-col">
+          <div class="field">
+            <label for="drv-comment-input">Comment / Edit Instruction</label>
+            <textarea id="drv-comment-input" rows="4" placeholder="e.g. Please soften shadows on the left or remove background person..."></textarea>
+          </div>
+
+          <div class="field">
+            <label>Voice Note for Employee</label>
+            <div class="drv-voice-row">
+              <button type="button" class="btn light sm" id="drv-voice-btn">🎙 Record Voice</button>
+              <span class="muted hidden" id="drv-voice-timer" style="font-weight:700;">0:00</span>
+              <span class="muted" id="drv-voice-status" style="font-size:12px;">Optional audio note</span>
+            </div>
+            <div id="drv-voice-preview"></div>
+          </div>
+
+          <div class="drv-ann-actions">
+            <button type="button" class="btn light" id="drv-download-photo-btn">⬇ Download</button>
+            <button type="button" class="btn" id="drv-send-feedback-btn">Send Feedback to Editor</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="drv-toast" role="status" aria-live="polite"></div>
+
+  <script src="drive.js"></script>
+</body>
+
+</html>

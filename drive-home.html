@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudioDrive — Cloud Drive Home</title>
+  <link rel="stylesheet" href="drive-app.css" />
+  <script>
+    try {
+      const sp = new URLSearchParams(window.location.search);
+      if (!sp.has("event") && !localStorage.getItem("studiodrive_session_v1")) {
+        window.location.replace("drive-login.html");
+      }
+    } catch (_) {}
+  </script>
+</head>
+
+<body>
+  <div class="dbx-app" id="dbx-app-shell">
+    <!-- Dropbox-style Left Sidebar -->
+    <aside class="dbx-sidebar">
+      <div class="dbx-side-brand">
+        <a href="drive-home.html" class="dbx-logo">
+          <span class="dbx-logo-mark" aria-hidden="true">❖</span>
+          <span>StudioDrive</span>
+        </a>
+      </div>
+
+      <nav class="dbx-nav" id="dbx-nav" aria-label="Drive navigation">
+        <button type="button" class="active" data-nav="home"><span>⌂</span>Home</button>
+        <button type="button" data-nav="files"><span>📁</span>All Files</button>
+        <button type="button" data-nav="starred"><span>★</span>Starred</button>
+        <button type="button" data-nav="shared"><span>↗</span>Shared</button>
+        <button type="button" data-nav="requests"><span>📥</span>File Requests</button>
+        <button type="button" data-nav="trash"><span>🗑</span>Deleted Files</button>
+      </nav>
+
+      <div class="dbx-storage-box">
+        <div style="display:flex;justify-content:space-between;font-size:12px;">
+          <b>Storage</b>
+          <span id="dbx-storage-pct" style="color:var(--dbx-blue);font-weight:700;">12%</span>
+        </div>
+        <div class="dbx-storage-bar"><i id="dbx-storage-fill" style="width:12%"></i></div>
+        <small id="dbx-storage-label" style="color:var(--dbx-muted);font-size:11.5px;">24.8 GB of 2 TB used</small>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="dbx-main">
+      <header class="dbx-topbar">
+        <div class="dbx-search-wrap">
+          <span class="dbx-search-ico" aria-hidden="true">⌕</span>
+          <input id="dbx-search" type="search" placeholder="Search files, folders, or shared items..." />
+        </div>
+
+        <div class="dbx-top-right">
+          <button type="button" class="dbx-btn light sm" id="dbx-view-toggle">▦ Grid</button>
+          <div class="dbx-avatar" id="dbx-user-avatar">VR</div>
+          <span id="dbx-user-name" style="font-size:13px;font-weight:600;">Vikram Rao</span>
+          <button type="button" class="dbx-btn light sm" id="dbx-signout-btn">Sign out</button>
+        </div>
+      </header>
+
+      <div class="dbx-content">
+        <div class="dbx-action-bar">
+          <div class="dbx-breadcrumbs" id="dbx-breadcrumbs"></div>
+          <div class="dbx-quick-actions">
+            <label class="dbx-btn sm">
+              ⇧ Upload files
+              <input id="dbx-upload-input" type="file" multiple hidden />
+            </label>
+            <button type="button" class="dbx-btn light sm" id="dbx-new-folder-btn">＋ Create folder</button>
+            <button type="button" class="dbx-btn soft sm" id="dbx-new-request-btn">📥 File request</button>
+          </div>
+        </div>
+
+        <!-- StudioPro Client Folder Action Bar (shown for shared client albums) -->
+        <div class="dbx-client-bar hidden" id="dbx-client-bar">
+          <div>
+            <b id="dbx-client-bar-title">Client Album</b>
+            <span id="dbx-client-bar-meta" style="font-size:12px;color:var(--dbx-muted);margin-left:8px;"></span>
+          </div>
+          <div class="dbx-client-bar-actions">
+            <button type="button" class="dbx-btn light sm" id="dbx-client-select-all">Select All</button>
+            <button type="button" class="dbx-btn light sm" id="dbx-client-clear">Clear</button>
+            <button type="button" class="dbx-btn sm" id="dbx-client-confirm">Confirm Selection (<span id="dbx-client-sel-count">0</span>)</button>
+            <button type="button" class="dbx-btn soft sm" id="dbx-open-feedback-btn">💬 Feedback &amp; Voice (<span id="dbx-fb-count">0</span>)</button>
+            <button type="button" class="dbx-btn light sm" id="dbx-client-approve">✓ Approve Album</button>
+          </div>
+        </div>
+
+        <!-- Suggested Quick Access (Home only) -->
+        <div id="dbx-suggested-wrap">
+          <div class="dbx-section-title">Suggested for you</div>
+          <div class="dbx-suggested-grid" id="dbx-suggested-grid"></div>
+        </div>
+
+        <div class="dbx-section-title" id="dbx-browser-title">All Files</div>
+        <div id="dbx-browser"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Create Folder Modal -->
+  <div class="dbx-modalback" id="dbxFolderModal" role="dialog" aria-modal="true">
+    <div class="dbx-modalcard">
+      <h3 style="margin-bottom:12px;">Create new folder</h3>
+      <div class="dbx-field">
+        <label for="dbx-folder-name-input">Folder name</label>
+        <input id="dbx-folder-name-input" placeholder="e.g. Wedding Final Exports" />
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+        <button type="button" class="dbx-btn light sm" data-close-dbx="dbxFolderModal">Cancel</button>
+        <button type="button" class="dbx-btn sm" id="dbx-create-folder-confirm">Create folder</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Share Link Modal -->
+  <div class="dbx-modalback" id="dbxShareModal" role="dialog" aria-modal="true">
+    <div class="dbx-modalcard">
+      <h3 style="margin-bottom:4px;">Share <span id="dbx-share-item-name">Item</span></h3>
+      <p style="font-size:12.5px;color:var(--dbx-muted);margin-bottom:14px;">Configure link permissions, password, and expiry.</p>
+      <div class="dbx-field">
+        <label for="dbx-share-perm">Access permission</label>
+        <select id="dbx-share-perm" style="width:100%;height:38px;border:1px solid #d4cfc7;border-radius:8px;padding:0 10px;">
+          <option value="view">Can view &amp; download</option>
+          <option value="edit">Can edit &amp; upload</option>
+        </select>
+      </div>
+      <div class="dbx-field">
+        <label for="dbx-share-pass">Optional password</label>
+        <input id="dbx-share-pass" placeholder="Leave blank for public link" />
+      </div>
+      <div class="dbx-field">
+        <label for="dbx-share-url">Shareable link</label>
+        <input id="dbx-share-url" readonly />
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+        <button type="button" class="dbx-btn light sm" data-close-dbx="dbxShareModal">Close</button>
+        <button type="button" class="dbx-btn sm" id="dbx-copy-share-btn">Copy Link</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- File Request Modal -->
+  <div class="dbx-modalback" id="dbxRequestModal" role="dialog" aria-modal="true">
+    <div class="dbx-modalcard">
+      <h3 style="margin-bottom:4px;">Create a file request</h3>
+      <p style="font-size:12.5px;color:var(--dbx-muted);margin-bottom:14px;">Collect photos or documents from clients directly into a folder.</p>
+      <div class="dbx-field">
+        <label for="dbx-req-title">What are you requesting?</label>
+        <input id="dbx-req-title" placeholder="e.g. Guest List &amp; Family Photos" />
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+        <button type="button" class="dbx-btn light sm" data-close-dbx="dbxRequestModal">Cancel</button>
+        <button type="button" class="dbx-btn sm" id="dbx-create-req-confirm">Create Request</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right-Side File Preview & Activity Drawer -->
+  <div class="dbx-modalback drawer" id="dbxPreviewDrawer" role="dialog" aria-modal="true">
+    <div class="dbx-drawer-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--dbx-line);padding-bottom:12px;">
+        <div>
+          <h3 id="dbx-prev-title">File Preview</h3>
+          <small id="dbx-prev-meta" style="color:var(--dbx-muted);"></small>
+        </div>
+        <button type="button" class="dbx-icon-btn" data-close-dbx="dbxPreviewDrawer">✕</button>
+      </div>
+      <div id="dbx-prev-body" style="display:flex;flex-direction:column;gap:12px;"></div>
+    </div>
+  </div>
+
+  <!-- Studio Code & Token Security Modal (for Client Share Links) -->
+  <div class="dbx-modalback" id="dbxAuthModal" role="dialog" aria-modal="true">
+    <div class="dbx-modalcard">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+        <div class="dbx-logo-mark" aria-hidden="true">🔒</div>
+        <div>
+          <h3 id="dbx-auth-studio-name">Olive Studio</h3>
+          <small style="color:var(--dbx-muted);">Store Code: <b id="dbx-auth-store-code">OLV-01</b> · <span id="dbx-auth-folder-title">Client Folder</span></small>
+        </div>
+      </div>
+      <div class="dbx-field">
+        <label for="dbx-auth-token-input">Enter Access Token</label>
+        <input id="dbx-auth-token-input" placeholder="e.g. prv_m8k29a" autocomplete="off" />
+        <div class="dbx-err hidden" id="dbx-auth-err" style="margin-top:6px;"></div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-top:12px;">
+        <button type="button" class="dbx-btn sm" id="dbx-auth-verify-btn">Verify Token &amp; Open Folder →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Photo Draw Markup, Comment & Voice Modal -->
+  <div class="dbx-modalback" id="dbxAnnotateModal" role="dialog" aria-modal="true">
+    <div class="dbx-modalcard dbx-ann-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--dbx-line);padding-bottom:10px;">
+        <div>
+          <h3 id="dbx-ann-title">Draw &amp; Note Feedback</h3>
+          <small style="color:var(--dbx-muted);">Draw on the photo, add a comment, or record a voice note for your editor.</small>
+        </div>
+        <button type="button" class="dbx-icon-btn" data-close-dbx="dbxAnnotateModal">✕</button>
+      </div>
+      <div class="dbx-ann-body">
+        <div>
+          <div class="dbx-draw-toolbar">
+            <span style="font-size:12px;font-weight:600;color:var(--dbx-muted);">Brush:</span>
+            <button type="button" class="dbx-color-dot active" data-dbx-color="#e11d48" style="background:#e11d48;"></button>
+            <button type="button" class="dbx-color-dot" data-dbx-color="#f59e0b" style="background:#f59e0b;"></button>
+            <button type="button" class="dbx-color-dot" data-dbx-color="#ffffff" style="background:#ffffff;border:1px solid #cbd5e1;"></button>
+            <button type="button" class="dbx-color-dot" data-dbx-color="#0061ff" style="background:#0061ff;"></button>
+            <button type="button" class="dbx-btn light sm" id="dbx-undo-draw">Undo</button>
+            <button type="button" class="dbx-btn light sm" id="dbx-clear-draw">Clear</button>
+          </div>
+          <div class="dbx-canvas-wrap">
+            <canvas id="dbx-draw-canvas" width="640" height="440"></canvas>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div class="dbx-field">
+            <label for="dbx-ann-comment">Comment / Edit Instruction</label>
+            <textarea id="dbx-ann-comment" rows="4" style="width:100%;border:1px solid #d4cfc7;border-radius:8px;padding:10px;" placeholder="Describe what to edit or fix..."></textarea>
+          </div>
+          <div class="dbx-field">
+            <label>Voice Note</label>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <button type="button" class="dbx-btn light sm" id="dbx-ann-voice-btn">🎙 Record Voice</button>
+              <span class="hidden" id="dbx-ann-voice-timer" style="font-size:12px;font-weight:700;">0:00</span>
+            </div>
+            <div id="dbx-ann-voice-preview"></div>
+          </div>
+          <div style="margin-top:auto;display:flex;justify-content:flex-end;gap:8px;">
+            <button type="button" class="dbx-btn sm" id="dbx-ann-send-btn">Send Feedback to Editor</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right-Side Client <-> Editor Feedback & Voice Drawer -->
+  <div class="dbx-modalback drawer" id="dbxFeedbackDrawer" role="dialog" aria-modal="true">
+    <div class="dbx-drawer-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--dbx-line);padding-bottom:12px;">
+        <div>
+          <h3>Feedback &amp; Voice Messages</h3>
+          <small style="color:var(--dbx-muted);">Synced live with StudioPro editor</small>
+        </div>
+        <button type="button" class="dbx-icon-btn" data-close-dbx="dbxFeedbackDrawer">✕</button>
+      </div>
+      <div id="dbx-fb-list" style="display:flex;flex-direction:column;gap:10px;flex:1;overflow-y:auto;"></div>
+      <div class="dbx-chat-composer">
+        <button type="button" class="dbx-btn light sm" id="dbx-fb-voice-btn" title="Record voice message">🎙</button>
+        <span class="hidden" id="dbx-fb-voice-timer" style="font-size:11.5px;font-weight:700;">0:00</span>
+        <input id="dbx-fb-msg-input" placeholder="Message your editor..." />
+        <button type="button" class="dbx-btn sm" id="dbx-fb-send-btn">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="dbx-toast hidden" id="dbx-toast" role="status"></div>
+  <script src="drive-app.js"></script>
+</body>
+
+</html>

@@ -1261,8 +1261,10 @@
                   <small>${escapeHtml(m.timestamp || "")}</small>
                 </div>
                 ${m.photoTitle ? `<span class="gchat-msg-tag">Edit photo: ${escapeHtml(m.photoTitle)}</span>` : ""}
+                ${m.drawingDataUrl ? `<img src="${escapeHtml(m.drawingDataUrl)}" alt="Client markup drawing" style="width:100%;max-height:150px;object-fit:cover;border-radius:8px;border:1px solid var(--line);margin:6px 0;" />` : ""}
                 <p>${escapeHtml(m.text)}</p>
                 ${m.audioUrl ? `<audio controls src="${escapeHtml(m.audioUrl)}"></audio>` : ""}
+                ${m.photoId && state.currentUser.role !== "client" ? `<div style="margin-top:6px;"><label class="btn sm light" style="cursor:pointer;">Replace Photo<input type="file" data-gchat-replace="${escapeHtml(m.photoId)}" accept="image/*" hidden /></label></div>` : ""}
               </div>
             `)
             .join("")
@@ -1288,10 +1290,18 @@
   };
 
   function buildClientGalleryLink(ev) {
-    const base = window.location && window.location.origin && window.location.origin !== "null"
-      ? `${window.location.origin}${window.location.pathname}`
-      : "index.html";
-    return `${base}?client=1&event=${encodeURIComponent(ev.id)}&token=${encodeURIComponent(ev.privateToken || "prv_demo")}`;
+    const storeId = getStoreId();
+    const token = ev.clientDriveToken || ev.privateToken || "prv_m8k29a";
+    let k = "";
+    try {
+      k = typeof btoa === "function" ? btoa(token) : "";
+    } catch (_) {}
+    const qs = `store=${encodeURIComponent(storeId)}&event=${encodeURIComponent(ev.id)}${k ? `&k=${encodeURIComponent(k)}` : ""}`;
+    if (window.location && window.location.href) {
+      const base = window.location.href.split("#")[0].split("?")[0].replace(/[^/]*$/, "");
+      return `${base}drive-home.html?${qs}`;
+    }
+    return `drive-home.html?${qs}`;
   }
 
   function runAiToolScan(ev, tool) {
@@ -1356,7 +1366,8 @@
     });
 
     const approvedCount = allPhotos.filter((p) => p.aiApproved !== false).length;
-    const clientUrl = ev.clientGalleryLink || (ev.aiCuratedFolderCreated ? buildClientGalleryLink(ev) : "");
+    const clientToken = ev.clientDriveToken || ev.privateToken || "prv_m8k29a";
+    const clientUrl = ev.aiCuratedFolderCreated ? buildClientGalleryLink(ev) : "";
 
     body.innerHTML = `
       <div class="detail-card">
@@ -1420,13 +1431,17 @@
         <h4>Verify &amp; Publish Client Folder</h4>
         <button type="button" class="btn full-width" id="ai-create-folder-btn">Create AI Curated Folder &amp; Generate Client Link</button>
         ${clientUrl ? `
+          <div class="detail-kv-grid" style="margin-top:8px;">
+            <div class="detail-kv"><span>Studio Code</span><b class="detail-mono">${escapeHtml(getStoreId())}</b></div>
+            <div class="detail-kv"><span>Client Token</span><b class="detail-mono">${escapeHtml(clientToken)}</b></div>
+          </div>
           <div class="detail-url-box" style="margin-top:8px;">
             <span class="detail-url-text">${escapeHtml(clientUrl)}</span>
             <button type="button" class="btn sm light" id="ai-copy-client-link-btn" data-copy-url="${escapeHtml(clientUrl)}">Copy</button>
           </div>
           <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;flex-wrap:wrap;">
             <button type="button" class="btn sm light" id="ai-open-chat-btn">💬 Client &amp; Staff Chat</button>
-            <button type="button" class="btn sm soft" id="ai-preview-client-btn">Preview Client-Only View</button>
+            <button type="button" class="btn sm soft" id="ai-preview-client-btn">Open StudioDrive Web ↗</button>
           </div>
         ` : ""}
       </div>
@@ -3383,6 +3398,7 @@
           ev.aiFolderVerified = true;
           ev.folderApproved = true;
           ev.galleryFolderCreated = true;
+          ev.clientDriveToken = ev.clientDriveToken || ev.privateToken || ("drv_" + Math.random().toString(36).slice(2, 10));
           ev.clientGalleryLink = buildClientGalleryLink(ev);
           galleryUi.expandedIds.add("root");
           galleryUi.expandedIds.add(ev.id);
@@ -3407,20 +3423,10 @@
           return;
         }
         if (e.target.closest("#ai-preview-client-btn") && ev) {
-          aiDrawer.classList.remove("show");
-          state.currentUser = {
-            role: "client",
-            id: "client-link",
-            name: ev.clientName || "Client",
-            label: "Client Preview",
-            allowedPages: ["gallery"]
-          };
-          state.activeView = "gallery";
-          galleryUi.activeNodeId = `${ev.id}:ai`;
-          galleryUi.expandedIds.add("root");
-          galleryUi.expandedIds.add(ev.id);
-          renderAll();
-          showToast(`Client View: showing only AI Curated folder for ${ev.clientName}.`);
+          const url = ev.clientGalleryLink || buildClientGalleryLink(ev);
+          saveState();
+          if (window.open) window.open(url, "_blank");
+          showToast(`Opened Client Drive site for ${ev.clientName}.`);
         }
       });
     }
@@ -3536,6 +3542,52 @@
       if (e.key === "Enter") {
         e.preventDefault();
         sendGalleryChat();
+      }
+    });
+
+    document.getElementById("gchat-send-review-btn")?.addEventListener("click", () => {
+      const ev = state.events.find((x) => x.id === gchatUi.eventId) || getGalleryChatEvent();
+      if (!ev) return;
+      ev.driveStage = "client_review";
+      saveState();
+      renderAll();
+      showToast(`Sent updated album for "${ev.title}" to Client Drive for review.`);
+    });
+
+    document.getElementById("gchat-messages")?.addEventListener("change", (e) => {
+      const replaceInput = e.target.closest("[data-gchat-replace]");
+      const file = replaceInput && replaceInput.files && replaceInput.files[0];
+      const ev = state.events.find((x) => x.id === gchatUi.eventId) || getGalleryChatEvent();
+      if (!replaceInput || !file || !ev) return;
+      const photoId = replaceInput.dataset.gchatReplace;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const pCur = (ev.aiCuratedPhotos || []).find((x) => x.id === photoId);
+        if (pCur) {
+          pCur.src = reader.result;
+          pCur.title = file.name;
+        }
+        const pRaw = (ev.photos || []).find((x) => x.id === photoId);
+        if (pRaw) {
+          pRaw.src = reader.result;
+          pRaw.title = file.name;
+        }
+        ev.driveStage = "client_review";
+        saveState();
+        renderGalleryChatDrawer();
+        renderAll();
+        showToast(`Replaced photo with "${file.name}" & notified Client Drive.`);
+      };
+      reader.readAsDataURL(file);
+    });
+
+    window.addEventListener("storage", (e) => {
+      if (e.key === STORAGE_KEY) {
+        state = loadState();
+        renderAll();
+        if (document.getElementById("galleryChatDrawer")?.classList.contains("show")) {
+          renderGalleryChatDrawer();
+        }
       }
     });
 

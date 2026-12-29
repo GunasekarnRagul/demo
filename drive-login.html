@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In — StudioDrive</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    /* Dropbox Blue Theme Override for StudioDrive Auth */
+    .drive-auth .auth-showcase {
+      background: linear-gradient(155deg, #0047c2 0%, #0061ff 55%, #1a73ff 100%);
+    }
+    .drive-auth .auth-brand-mark {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+    }
+    .drive-auth .btn {
+      background: #0061ff;
+      border-color: #0061ff;
+    }
+    .drive-auth .btn:hover {
+      background: #0052d9;
+      border-color: #0052d9;
+    }
+    .drive-auth .link-btn,
+    .drive-auth .auth-switch-footer a {
+      color: #0061ff;
+    }
+    .drive-auth .drive-auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #f3f5f8;
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+      border: 1px solid #e4e8ef;
+    }
+    .drive-auth .drive-auth-tab {
+      border: 0;
+      background: transparent;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 13px;
+      color: #636b78;
+      transition: background 0.14s, color 0.14s;
+    }
+    .drive-auth .drive-auth-tab.active {
+      background: #ffffff;
+      color: #0061ff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    /* StudioDrive 3-Scene Looping Animation */
+    .drive-motion-svg {
+      width: 100%;
+      max-width: 390px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+    .drv-scene {
+      opacity: 0;
+      animation: drvSceneCycle 12s ease-in-out infinite;
+    }
+    .drv-scene-1 { animation-delay: 0s; }
+    .drv-scene-2 { animation-delay: 4s; }
+    .drv-scene-3 { animation-delay: 8s; }
+
+    @keyframes drvSceneCycle {
+      0%, 3% { opacity: 0; transform: scale(0.96); }
+      9%, 29% { opacity: 1; transform: scale(1); }
+      34%, 100% { opacity: 0; transform: scale(0.96); }
+    }
+
+    /* Scene 1: Photo flies from folder (bottom-left) to cloud (top-right) */
+    .drv-fly-photo {
+      animation: drvFlyToCloud 2.4s ease-in-out infinite;
+    }
+    @keyframes drvFlyToCloud {
+      0% { opacity: 0; transform: translate(-75px, 48px) scale(0.7); }
+      20% { opacity: 1; transform: translate(-35px, 16px) scale(0.95); }
+      75% { opacity: 1; transform: translate(45px, -24px) scale(1); }
+      100% { opacity: 0; transform: translate(80px, -36px) scale(0.75); }
+    }
+
+    .drv-dl-arrow {
+      animation: drvBounceDown 1.4s ease-in-out infinite;
+    }
+    @keyframes drvBounceDown {
+      0%, 100% { transform: translateY(-3px); }
+      50% { transform: translateY(4px); }
+    }
+
+    /* Scene 2: Link bar slides in from left, badges slide up from bottom */
+    .drv-slide-left {
+      animation: drvSlideLeft 2.8s ease-out infinite;
+    }
+    @keyframes drvSlideLeft {
+      0% { opacity: 0.2; transform: translateX(-22px); }
+      30%, 85% { opacity: 1; transform: translateX(0); }
+      100% { opacity: 0.9; transform: translateX(0); }
+    }
+    .drv-slide-up {
+      animation: drvSlideUp 2.8s ease-out infinite;
+    }
+    @keyframes drvSlideUp {
+      0% { opacity: 0.2; transform: translateY(14px); }
+      35%, 85% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0.95; transform: translateY(0); }
+    }
+
+    /* Scene 3: Nodes expand outward + data packets pulse along lines */
+    .drv-node-tl { animation: drvPopTL 2.6s ease-in-out infinite; }
+    .drv-node-tr { animation: drvPopTR 2.6s ease-in-out infinite; }
+    .drv-node-bl { animation: drvPopBL 2.6s ease-in-out infinite; }
+    .drv-node-br { animation: drvPopBR 2.6s ease-in-out infinite; }
+    @keyframes drvPopTL { 0%, 100% { transform: translate(12px, 8px); } 50% { transform: translate(0, 0); } }
+    @keyframes drvPopTR { 0%, 100% { transform: translate(-12px, 8px); } 50% { transform: translate(0, 0); } }
+    @keyframes drvPopBL { 0%, 100% { transform: translate(12px, -8px); } 50% { transform: translate(0, 0); } }
+    @keyframes drvPopBR { 0%, 100% { transform: translate(-12px, -8px); } 50% { transform: translate(0, 0); } }
+
+    .drv-pulse {
+      animation: drvPulse 1.6s linear infinite;
+    }
+    @keyframes drvPulse {
+      0% { stroke-dashoffset: 20; opacity: 0.5; }
+      50% { opacity: 1; }
+      100% { stroke-dashoffset: 0; opacity: 0.5; }
+    }
+  </style>
+</head>
+
+<body class="auth-body drive-auth">
+  <main class="auth-shell">
+    <!-- Left Animated Video Showcase -->
+    <section class="auth-showcase">
+      <div class="auth-brand-row">
+        <div class="auth-brand-mark" aria-hidden="true">❖</div>
+        <div class="auth-brand-title">StudioDrive</div>
+      </div>
+
+      <div id="auth-motion-stage" class="auth-motion-stage" aria-label="Animated cloud drive workflow illustration"></div>
+
+      <div class="auth-showcase-copy">
+        <h1>Every folder, safely in the cloud.</h1>
+        <p>Upload raw shoots, organize client albums, share protected links, and sync files anywhere.</p>
+      </div>
+    </section>
+
+    <!-- Right White Sign In / Sign Up Card -->
+    <section class="auth-form-panel">
+      <div class="drive-auth-tabs" role="tablist">
+        <button type="button" class="drive-auth-tab active" id="tab-signin" data-auth-mode="signin">Sign In</button>
+        <button type="button" class="drive-auth-tab" id="tab-signup" data-auth-mode="signup">Sign Up</button>
+      </div>
+
+      <div class="auth-header">
+        <h2 id="drive-auth-heading">Welcome back</h2>
+        <p class="muted" id="drive-auth-sub">Sign in to your StudioDrive cloud account.</p>
+      </div>
+
+      <div id="auth-alert" class="auth-alert hidden" role="alert"></div>
+
+      <form id="drive-auth-form" class="auth-form">
+        <div class="field hidden" id="field-fullname">
+          <label for="auth-name">Full name</label>
+          <input id="auth-name" type="text" placeholder="e.g. Aarav Mehta" />
+        </div>
+
+        <div class="field">
+          <label for="auth-email">Email</label>
+          <input id="auth-email" type="email" value="demo@studiodrive.app" placeholder="demo@studiodrive.app" required />
+        </div>
+
+        <div class="field">
+          <label for="auth-pass">Password</label>
+          <div class="password-wrap">
+            <input id="auth-pass" type="password" value="drive123" placeholder="Enter your password" required />
+            <button type="button" class="toggle-pass-btn" id="toggle-drive-pass">Show</button>
+          </div>
+        </div>
+
+        <div class="auth-meta-row">
+          <label class="check-inline">
+            <input type="checkbox" checked />
+            <span>Remember me</span>
+          </label>
+          <button type="button" class="link-btn" id="quick-switch-link" style="background:transparent;border:0;padding:0;">Create account</button>
+        </div>
+
+        <button type="submit" class="btn full-width" id="auth-submit-btn">Sign In</button>
+      </form>
+
+      <div class="auth-or-divider">or continue with</div>
+
+      <!-- Design-Only Social Sign In Buttons (Google, Microsoft, X) -->
+      <div class="social-btn-grid" aria-label="Social sign in options">
+        <button type="button" class="social-btn" data-social="Google" title="Google sign-in">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+          </svg>
+          <span>Google</span>
+        </button>
+
+        <button type="button" class="social-btn" data-social="Microsoft" title="Microsoft sign-in">
+          <svg width="17" height="17" viewBox="0 0 23 23" aria-hidden="true">
+            <rect x="1" y="1" width="10" height="10" fill="#F25022"/>
+            <rect x="12" y="1" width="10" height="10" fill="#7FBA00"/>
+            <rect x="1" y="12" width="10" height="10" fill="#00A4EF"/>
+            <rect x="12" y="12" width="10" height="10" fill="#FFB900"/>
+          </svg>
+          <span>Microsoft</span>
+        </button>
+
+        <button type="button" class="social-btn" data-social="X" title="X sign-in">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+          </svg>
+          <span>X</span>
+        </button>
+      </div>
+
+      <div class="auth-switch-footer" id="drive-auth-footer">
+        Don&apos;t have a StudioDrive account? <a href="#" id="footer-switch-link">Sign up</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      // Dedicated StudioDrive 3-Scene Looping Animation (Upload/Download, Secure Share, API Connect)
+      const stage = document.getElementById("auth-motion-stage");
+      if (stage) {
+        stage.innerHTML = `
+          <svg class="drive-motion-svg" viewBox="0 0 380 240" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <filter id="drvShadow" x="-20%" y="-20%" width="140%" height="140%">
+                <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#002b75" flood-opacity="0.28"/>
+              </filter>
+            </defs>
+
+            <circle cx="190" cy="120" r="98" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
+
+            <!-- SCENE 1: Pure Visual Photo Upload & Cloud Download -->
+            <g class="drv-scene drv-scene-1">
+              <path d="M 96 156 Q 158 68 248 82" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="2.5" stroke-dasharray="5 5"/>
+              <!-- Folder with Upload Arrow -->
+              <g filter="url(#drvShadow)">
+                <path d="M40 138 h34 l9 10 h45 a10 10 0 0 1 10 10 v40 a10 10 0 0 1 -10 10 h-88 a10 10 0 0 1 -10 -10 v-50 a10 10 0 0 1 10 -10 z" fill="#ffffff"/>
+                <rect x="44" y="156" width="80" height="40" rx="6" fill="#eef4ff"/>
+                <path d="M84 186 v-18 m-7 7 l7 -7 l7 7" fill="none" stroke="#0061ff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+              <!-- Flying Photo Card -->
+              <g class="drv-fly-photo" filter="url(#drvShadow)">
+                <rect x="154" y="88" width="58" height="46" rx="8" fill="#ffffff"/>
+                <rect x="160" y="94" width="46" height="28" rx="4" fill="#93c5fd"/>
+                <circle cx="174" cy="105" r="4.5" fill="#ffffff"/>
+                <path d="M164 122 L179 107 L193 122 Z" fill="#0061ff" opacity="0.55"/>
+                <path d="M178 122 L191 110 L204 122 Z" fill="#0047c2" opacity="0.7"/>
+              </g>
+              <!-- Cloud with Download Arrow -->
+              <g filter="url(#drvShadow)">
+                <rect x="234" y="52" width="108" height="74" rx="14" fill="#ffffff"/>
+                <path d="M264 88 h48 a13 13 0 0 0 0 -26 a17 17 0 0 0 -32 -4 a14 14 0 0 0 -16 30 z" fill="#eef4ff"/>
+                <path class="drv-dl-arrow" d="M288 84 v20 m-7 -7 l7 7 l7 -7" fill="none" stroke="#0061ff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+            </g>
+
+            <!-- SCENE 2: Pure Visual Secure Share & Lock Shield -->
+            <g class="drv-scene drv-scene-2">
+              <g filter="url(#drvShadow)">
+                <rect x="64" y="64" width="252" height="114" rx="16" fill="#ffffff"/>
+                <!-- Link Bar Visual -->
+                <g class="drv-slide-left">
+                  <rect x="82" y="84" width="166" height="28" rx="8" fill="#eef4ff"/>
+                  <rect x="94" y="95" width="96" height="6" rx="3" fill="#0061ff" opacity="0.45"/>
+                  <rect x="256" y="84" width="42" height="28" rx="8" fill="#0061ff"/>
+                  <path d="M271 98 h12 m-6 -6 l6 6 l-6 6" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                </g>
+                <!-- Lock & Check Badges -->
+                <g class="drv-slide-up">
+                  <rect x="82" y="128" width="98" height="30" rx="15" fill="#e6f4ea"/>
+                  <rect x="100" y="140" width="14" height="11" rx="2.5" fill="#18794e"/>
+                  <path d="M103 140 v-3 a4 4 0 0 1 8 0 v3" fill="none" stroke="#18794e" stroke-width="2"/>
+                  <rect x="122" y="140" width="42" height="6" rx="3" fill="#18794e" opacity="0.45"/>
+
+                  <rect x="192" y="128" width="106" height="30" rx="15" fill="#eef4ff"/>
+                  <circle cx="212" cy="143" r="8" fill="#0061ff"/>
+                  <path d="M208.5 143 l2.5 2.5 l5 -5" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <rect x="228" y="140" width="52" height="6" rx="3" fill="#0061ff" opacity="0.45"/>
+                </g>
+              </g>
+            </g>
+
+            <!-- SCENE 3: Pure Visual Connected Apps & API Hub -->
+            <g class="drv-scene drv-scene-3">
+              <line class="drv-pulse" x1="190" y1="120" x2="88" y2="74" stroke="#ffffff" stroke-width="2.5" stroke-dasharray="5 5"/>
+              <line class="drv-pulse" x1="190" y1="120" x2="292" y2="74" stroke="#ffffff" stroke-width="2.5" stroke-dasharray="5 5"/>
+              <line class="drv-pulse" x1="190" y1="120" x2="88" y2="166" stroke="#ffffff" stroke-width="2.5" stroke-dasharray="5 5"/>
+              <line class="drv-pulse" x1="190" y1="120" x2="292" y2="166" stroke="#ffffff" stroke-width="2.5" stroke-dasharray="5 5"/>
+
+              <!-- Central Cloud Hub -->
+              <g filter="url(#drvShadow)">
+                <rect x="148" y="84" width="84" height="72" rx="18" fill="#ffffff"/>
+                <path d="M168 124 h44 a11 11 0 0 0 0 -22 a15 15 0 0 0 -28 -4 a12 12 0 0 0 -16 26 z" fill="#0061ff"/>
+                <circle cx="176" cy="140" r="3" fill="#0061ff" opacity="0.5"/>
+                <circle cx="190" cy="140" r="3" fill="#0061ff"/>
+                <circle cx="204" cy="140" r="3" fill="#0061ff" opacity="0.5"/>
+              </g>
+
+              <!-- Top-Left Camera / Photo App Node -->
+              <g class="drv-node-tl" filter="url(#drvShadow)">
+                <rect x="52" y="48" width="64" height="48" rx="12" fill="#ffffff"/>
+                <rect x="66" y="61" width="36" height="24" rx="5" fill="#eef4ff" stroke="#0061ff" stroke-width="2"/>
+                <circle cx="84" cy="73" r="5" fill="#0061ff"/>
+              </g>
+
+              <!-- Top-Right Folder / Project Node -->
+              <g class="drv-node-tr" filter="url(#drvShadow)">
+                <rect x="264" y="48" width="64" height="48" rx="12" fill="#ffffff"/>
+                <path d="M276 62 h14 l4 5 h18 a4 4 0 0 1 4 4 v14 a4 4 0 0 1 -4 4 h-36 a4 4 0 0 1 -4 -4 v-19 a4 4 0 0 1 4 -4 z" fill="#0061ff"/>
+              </g>
+
+              <!-- Bottom-Left Mobile Device Node -->
+              <g class="drv-node-bl" filter="url(#drvShadow)">
+                <rect x="52" y="144" width="64" height="48" rx="12" fill="#ffffff"/>
+                <rect x="73" y="153" width="22" height="30" rx="4" fill="#eef4ff" stroke="#0061ff" stroke-width="2"/>
+                <circle cx="84" cy="178" r="2" fill="#0061ff"/>
+              </g>
+
+              <!-- Bottom-Right Code / API Brackets Node -->
+              <g class="drv-node-br" filter="url(#drvShadow)">
+                <rect x="264" y="144" width="64" height="48" rx="12" fill="#ffffff"/>
+                <path d="M286 160 l-8 8 l8 8 M306 160 l8 8 l-8 8 M299 158 l-6 20" fill="none" stroke="#0061ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+            </g>
+          </svg>
+        `;
+      }
+
+      const AUTH_KEY = "studiodrive_accounts_v1";
+      const SESSION_KEY = "studiodrive_session_v1";
+      let mode = "signin";
+
+      function getAccounts() {
+        try {
+          const list = JSON.parse(localStorage.getItem(AUTH_KEY) || "[]");
+          if (Array.isArray(list) && list.length) return list;
+        } catch (_) {}
+        return [{ id: "u-demo", name: "Vikram Rao", email: "demo@studiodrive.app", password: "drive123" }];
+      }
+
+      function saveSession(user) {
+        localStorage.setItem(SESSION_KEY, JSON.stringify({ ...user, signedInAt: new Date().toISOString() }));
+        window.location.href = "drive-home.html";
+      }
+
+      function setMode(next) {
+        mode = next;
+        const isSignup = mode === "signup";
+        document.getElementById("tab-signin").classList.toggle("active", !isSignup);
+        document.getElementById("tab-signup").classList.toggle("active", isSignup);
+        document.getElementById("field-fullname").classList.toggle("hidden", !isSignup);
+        document.getElementById("drive-auth-heading").textContent = isSignup ? "Create your account" : "Welcome back";
+        document.getElementById("drive-auth-sub").textContent = isSignup
+          ? "Start organizing your studio folders & client files in StudioDrive."
+          : "Sign in to your StudioDrive cloud account.";
+        document.getElementById("auth-submit-btn").textContent = isSignup ? "Create StudioDrive Account" : "Sign In";
+        document.getElementById("quick-switch-link").textContent = isSignup ? "Already have an account?" : "Create account";
+        document.getElementById("drive-auth-footer").innerHTML = isSignup
+          ? 'Already have an account? <a href="#" id="footer-switch-link">Sign in</a>'
+          : 'Don&apos;t have a StudioDrive account? <a href="#" id="footer-switch-link">Sign up</a>';
+        document.getElementById("footer-switch-link")?.addEventListener("click", (ev) => {
+          ev.preventDefault();
+          setMode(isSignup ? "signin" : "signup");
+        });
+        document.getElementById("auth-alert").classList.add("hidden");
+        if (isSignup) {
+          document.getElementById("auth-email").value = "";
+          document.getElementById("auth-pass").value = "";
+        } else {
+          document.getElementById("auth-email").value = "demo@studiodrive.app";
+          document.getElementById("auth-pass").value = "drive123";
+        }
+      }
+
+      document.getElementById("tab-signin").addEventListener("click", () => setMode("signin"));
+      document.getElementById("tab-signup").addEventListener("click", () => setMode("signup"));
+      document.getElementById("quick-switch-link").addEventListener("click", () => setMode(mode === "signin" ? "signup" : "signin"));
+      document.getElementById("footer-switch-link").addEventListener("click", (e) => {
+        e.preventDefault();
+        setMode(mode === "signin" ? "signup" : "signin");
+      });
+
+      document.getElementById("toggle-drive-pass").addEventListener("click", (e) => {
+        const inp = document.getElementById("auth-pass");
+        const isPass = inp.type === "password";
+        inp.type = isPass ? "text" : "password";
+        e.target.textContent = isPass ? "Hide" : "Show";
+      });
+
+      document.getElementById("drive-auth-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const err = document.getElementById("auth-alert");
+        const email = document.getElementById("auth-email").value.trim().toLowerCase();
+        const pass = document.getElementById("auth-pass").value;
+        const name = document.getElementById("auth-name").value.trim();
+        const accounts = getAccounts();
+
+        if (mode === "signup") {
+          if (!name || !email || pass.length < 4) {
+            err.textContent = "Please enter your full name, email, and a password (4+ characters).";
+            err.classList.remove("hidden");
+            return;
+          }
+          if (accounts.some((a) => a.email.toLowerCase() === email)) {
+            err.textContent = "An account with this email already exists. Please sign in.";
+            err.classList.remove("hidden");
+            return;
+          }
+          const user = { id: "u-" + Date.now(), name, email, password: pass };
+          accounts.push(user);
+          localStorage.setItem(AUTH_KEY, JSON.stringify(accounts));
+          saveSession(user);
+          return;
+        }
+
+        const match = accounts.find((a) => a.email.toLowerCase() === email && a.password === pass);
+        if (!match) {
+          err.textContent = "Invalid email or password (demo: demo@studiodrive.app / drive123).";
+          err.classList.remove("hidden");
+          return;
+        }
+        saveSession(match);
+      });
+
+      document.querySelectorAll("[data-social]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          saveSession({ id: "u-social", name: `${btn.dataset.social} User`, email: "social@studiodrive.app" });
+        });
+      });
+    })();
+  </script>
+</body>
+
+</html>
