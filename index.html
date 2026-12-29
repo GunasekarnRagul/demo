@@ -943,6 +943,22 @@
     </div>
   </div>
 
+  <!-- Full-Screen Photo Lightbox -->
+  <div class="gallery-lightbox hidden" id="galleryLightbox" role="dialog" aria-modal="true" aria-label="Full screen photo viewer">
+    <div class="lightbox-top">
+      <div class="lightbox-meta">
+        <b id="lightbox-title">Photo</b>
+        <span id="lightbox-counter">1 / 1</span>
+      </div>
+      <button type="button" class="lightbox-close" id="lightbox-close-btn" aria-label="Close">✕</button>
+    </div>
+    <div class="lightbox-stage">
+      <button type="button" class="lightbox-nav prev" id="lightbox-prev-btn" aria-label="Previous photo">‹</button>
+      <img id="lightbox-img" src="" alt="Full view" />
+      <button type="button" class="lightbox-nav next" id="lightbox-next-btn" aria-label="Next photo">›</button>
+    </div>
+  </div>
+
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
   <script src="auth.js"></script>

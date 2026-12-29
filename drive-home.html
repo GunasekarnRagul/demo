@@ -55,7 +55,6 @@
         </div>
 
         <div class="dbx-top-right">
-          <button type="button" class="dbx-btn light sm" id="dbx-view-toggle">▦ Grid</button>
           <div class="dbx-avatar" id="dbx-user-avatar">VR</div>
           <span id="dbx-user-name" style="font-size:13px;font-weight:600;">Vikram Rao</span>
           <button type="button" class="dbx-btn light sm" id="dbx-signout-btn">Sign out</button>
@@ -96,7 +95,10 @@
           <div class="dbx-suggested-grid" id="dbx-suggested-grid"></div>
         </div>
 
-        <div class="dbx-section-title" id="dbx-browser-title">All Files</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;">
+          <div class="dbx-section-title" id="dbx-browser-title" style="margin:0;">All Files</div>
+          <button type="button" class="dbx-btn light sm" id="dbx-view-toggle">▦ Grid</button>
+        </div>
         <div id="dbx-browser"></div>
       </div>
     </main>
@@ -258,6 +260,22 @@
         <input id="dbx-fb-msg-input" placeholder="Message your editor..." />
         <button type="button" class="dbx-btn sm" id="dbx-fb-send-btn">Send</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Full-Screen Photo Lightbox -->
+  <div class="dbx-lightbox hidden" id="dbxLightbox" role="dialog" aria-modal="true" aria-label="Full screen photo viewer">
+    <div class="dbx-lb-top">
+      <div class="dbx-lb-meta">
+        <b id="dbx-lb-title">Photo</b>
+        <span id="dbx-lb-counter">1 / 1</span>
+      </div>
+      <button type="button" class="dbx-lb-close" id="dbx-lb-close" aria-label="Close">✕</button>
+    </div>
+    <div class="dbx-lb-stage">
+      <button type="button" class="dbx-lb-nav prev" id="dbx-lb-prev" aria-label="Previous photo">‹</button>
+      <img id="dbx-lb-img" src="" alt="Full view" />
+      <button type="button" class="dbx-lb-nav next" id="dbx-lb-next" aria-label="Next photo">›</button>
     </div>
   </div>
 

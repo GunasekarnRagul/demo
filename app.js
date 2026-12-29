@@ -132,31 +132,51 @@
   }
 
   function createSampleRawPhotos() {
-    const specs = [
-      { id: "ph-1", title: "IMG_0101 First Look Portrait", c1: "#356b50", c2: "#1e3a2b", motif: "couple", issue: null, reason: "Sharp focus" },
-      { id: "ph-2", title: "IMG_0102 Ring Exchange", c1: "#5b7c65", c2: "#284434", motif: "rings", issue: null, reason: "Balanced tone" },
-      { id: "ph-3", title: "IMG_0103 Garden Ceremony", c1: "#708d77", c2: "#304938", motif: "stage", issue: null, reason: "Clean composition" },
-      { id: "ph-4", title: "IMG_0104 Candid Laugh", c1: "#4a6f59", c2: "#223429", motif: "portrait", issue: null, reason: "Natural skin tones" },
-      { id: "ph-5", title: "IMG_0105 Golden Hour Walk", c1: "#8b7a54", c2: "#423a27", motif: "couple", issue: null, reason: "Warm rim light" },
-      { id: "ph-6", title: "IMG_0106 Reception Toast", c1: "#4e646d", c2: "#202b30", motif: "stage", issue: null, reason: "Clean frame" },
-      { id: "ph-7", title: "IMG_0107 First Look (Dup)", c1: "#356b50", c2: "#1e3a2b", motif: "couple", issue: "duplicate", reason: "98% similar to IMG_0101" },
-      { id: "ph-8", title: "IMG_0108 Ring Exchange (Dup)", c1: "#5b7c65", c2: "#284434", motif: "rings", issue: "duplicate", reason: "Repeated burst shot" },
-      { id: "ph-9", title: "IMG_0109 Dance Motion Blur", c1: "#6a746e", c2: "#2c332f", motif: "couple", issue: "blurry", reason: "Low edge sharpness", blurry: true },
-      { id: "ph-10", title: "IMG_0110 Bouquet Out of Focus", c1: "#7f7268", c2: "#3b322c", motif: "portrait", issue: "blurry", reason: "Missed autofocus", blurry: true },
-      { id: "ph-11", title: "IMG_0111 Tilted Horizon", c1: "#5c7a7c", c2: "#243739", motif: "stage", issue: "color", reason: "4° tilted alignment", tilted: true },
-      { id: "ph-12", title: "IMG_0112 Green Color Cast", c1: "#6d8f5d", c2: "#2c3d24", motif: "portrait", issue: "color", reason: "Color cast detected", tint: "#86efac" }
+    const titles = [
+      "First Look Portrait", "Ring Exchange", "Garden Ceremony", "Candid Laugh", "Golden Hour Walk",
+      "Reception Toast", "Bridal Veil Close-Up", "Groom Getting Ready", "Aisle Entrance", "Floral Mandap",
+      "Couple Sunset Silhouette", "Bridesmaids Cheers", "Groomsmen Walk", "Parents Blessing", "Vows Exchange",
+      "Confetti Shower", "First Dance", "Cake Cutting", "Champagne Tower", "Courtyard Candid",
+      "Sparkler Grand Exit", "Mehendi Details", "Sangeet Stage Lights", "Haldi Celebration", "Portrait Under Arch",
+      "Vintage Car Arrival", "Bouquet Toss", "Table Decor Wide", "Candlelight Dinner", "Reception Crowd",
+      "Bridal Jewelry Macro", "Groom Boutonniere", "Garden Bench Pose", "Balcony Wide Shot", "Staircase Train",
+      "Evening Lanterns", "Acoustic Band", "Guest Polaroids", "Twilight Embrace", "Final Group Frame",
+      "First Look (Dup)", "Ring Exchange (Dup)", "Dance Motion Blur", "Bouquet Out of Focus", "Green Color Cast"
+    ];
+    const motifs = ["couple", "rings", "stage", "portrait"];
+    const colors = [
+      ["#356b50", "#1e3a2b"], ["#5b7c65", "#284434"], ["#708d77", "#304938"],
+      ["#4a6f59", "#223429"], ["#8b7a54", "#423a27"], ["#4e646d", "#202b30"]
     ];
 
-    return specs.map((s) => ({
-      id: s.id + "-" + Math.random().toString(36).slice(2, 6),
-      title: s.title,
-      dataUrl: buildPhotoArtSvg(s),
-      issue: s.issue,
-      issueReason: s.reason,
-      status: s.issue ? "flagged" : "clean",
-      selectedByClient: false,
-      edits: { brightness: 100, contrast: 100, saturate: 100, rotate: 0 }
-    }));
+    return titles.map((name, i) => {
+      const num = String(101 + i).padStart(4, "0");
+      const title = `IMG_${num} ${name}`;
+      const [c1, c2] = colors[i % colors.length];
+      const motif = motifs[i % motifs.length];
+      let issue = null;
+      let reason = "Sharp studio exposure";
+      if (i === 40 || i === 41) { issue = "duplicate"; reason = "Repeated burst shot"; }
+      else if (i === 42 || i === 43) { issue = "blurry"; reason = "Low edge sharpness"; }
+      else if (i === 44) { issue = "color"; reason = "Color cast detected"; }
+
+      const realUrl = `https://picsum.photos/seed/studiopro-photo-${i + 1}/800/600`;
+      const fallbackSvg = buildPhotoArtSvg({ title, c1, c2, motif, blurry: issue === "blurry", tint: issue === "color" ? "#86efac" : null });
+
+      return {
+        id: `ph-${i + 1}-` + Math.random().toString(36).slice(2, 6),
+        title,
+        src: realUrl,
+        dataUrl: realUrl,
+        fallbackSrc: fallbackSvg,
+        note: issue ? reason : "ISO 400 · f/2.8 · 1/500s",
+        issue,
+        issueReason: reason,
+        status: issue ? "flagged" : "clean",
+        selectedByClient: i < 10,
+        edits: { brightness: 100, contrast: 100, saturate: 100, rotate: 0 }
+      };
+    });
   }
 
   /* ---------------------------------------------------------
@@ -289,6 +309,11 @@
   }
 
   let state = loadState();
+  // Auto-upgrade legacy 12-photo default state to 45 real studio photos
+  if (state && Array.isArray(state.events) && state.events[0] && Array.isArray(state.events[0].photos) && state.events[0].photos.length < 30 && state.events[0].id === "evt-101") {
+    state.events[0].photos = createSampleRawPhotos();
+    saveState();
+  }
   let mediaRecorder = null;
   let recordedChunks = [];
   let recordInterval = null;
@@ -927,7 +952,9 @@
     return list.length ? `View, ${list.join(", ")}` : "View only";
   }
 
-  function openGalleryFileDetails(file, folderPathLabel, activeNode) {
+  function openGalleryFileDetails(file, folderPathLabel, activeNode, fileList, fileIdx) {
+    const list = Array.isArray(fileList) && fileList.length ? fileList : [file];
+    const idx = typeof fileIdx === "number" && fileIdx >= 0 ? fileIdx : Math.max(0, list.indexOf(file));
     const ev = activeNode && activeNode.eventId ? state.events.find((x) => x.id === activeNode.eventId) : null;
     const perms = getCurrentUserEventGalleryPerms(ev);
     const statusText = file.status === "flagged"
@@ -938,7 +965,14 @@
     document.getElementById("details-drawer-title").textContent = file.title || file.name || "Photo file";
     document.getElementById("details-drawer-subtitle").textContent = `${folderPathLabel} · ${statusText}`;
     document.getElementById("details-drawer-body").innerHTML = `
-      <img class="gallery-detail-preview" src="${escapeHtml(file.src)}" alt="${escapeHtml(file.title || "Photo")}" />
+      <div class="gallery-detail-stage">
+        ${list.length > 1 ? `<button type="button" class="gallery-detail-nav prev" id="gallery-detail-prev" aria-label="Previous photo" title="Previous photo">‹</button>` : ""}
+        <div class="gallery-detail-frame">
+          <img class="gallery-detail-preview" id="gallery-detail-preview-img" src="${escapeHtml(file.src)}" alt="${escapeHtml(file.title || "Photo")}" title="Click for full-screen view" />
+          ${list.length > 1 ? `<span class="gallery-detail-count">${idx + 1} / ${list.length}</span>` : ""}
+        </div>
+        ${list.length > 1 ? `<button type="button" class="gallery-detail-nav next" id="gallery-detail-next" aria-label="Next photo" title="Next photo">›</button>` : ""}
+      </div>
       <div class="detail-card">
         <h4>File details</h4>
         <div class="detail-kv-grid">
@@ -963,6 +997,17 @@
     `;
     const drawer = document.getElementById("detailsDrawer");
     drawer.classList.add("show");
+    drawer._galleryStep = (delta) => {
+      if (list.length <= 1) return;
+      const nextIdx = (idx + delta + list.length) % list.length;
+      openGalleryFileDetails(list[nextIdx], folderPathLabel, activeNode, list, nextIdx);
+    };
+
+    document.getElementById("gallery-detail-prev")?.addEventListener("click", () => drawer._galleryStep(-1));
+    document.getElementById("gallery-detail-next")?.addEventListener("click", () => drawer._galleryStep(1));
+    document.getElementById("gallery-detail-preview-img")?.addEventListener("click", () => {
+      openGalleryLightbox(list, idx);
+    });
 
     document.getElementById("gallery-file-download-btn")?.addEventListener("click", () => {
       const a = document.createElement("a");
@@ -1012,6 +1057,32 @@
       drawer.classList.remove("show");
       showToast(`Deleted "${file.title || "photo"}" from Gallery.`);
     });
+  }
+
+  let lightboxState = { list: [], idx: 0 };
+
+  function renderGalleryLightbox() {
+    const lb = document.getElementById("galleryLightbox");
+    if (!lb || !lightboxState.list.length) return;
+    const item = lightboxState.list[lightboxState.idx];
+    document.getElementById("lightbox-img").src = item.src || item.dataUrl || "";
+    document.getElementById("lightbox-title").textContent = item.title || "Photo";
+    document.getElementById("lightbox-counter").textContent = `${lightboxState.idx + 1} / ${lightboxState.list.length}`;
+    const showNav = lightboxState.list.length > 1;
+    document.getElementById("lightbox-prev-btn")?.classList.toggle("hidden", !showNav);
+    document.getElementById("lightbox-next-btn")?.classList.toggle("hidden", !showNav);
+  }
+
+  function openGalleryLightbox(list, idx) {
+    lightboxState = { list: list || [], idx: idx || 0 };
+    renderGalleryLightbox();
+    document.getElementById("galleryLightbox")?.classList.remove("hidden");
+  }
+
+  function stepGalleryLightbox(delta) {
+    if (lightboxState.list.length <= 1) return;
+    lightboxState.idx = (lightboxState.idx + delta + lightboxState.list.length) % lightboxState.list.length;
+    renderGalleryLightbox();
   }
 
   function renderGalleryPage() {
@@ -3330,8 +3401,38 @@
       if (fileCard) {
         const browserEl = document.getElementById("gallery-browser");
         const idx = Number(fileCard.dataset.galleryFileIdx);
-        const file = browserEl?._renderedFiles?.[idx];
-        if (file) openGalleryFileDetails(file, browserEl._folderPathLabel || "Studio Gallery", browserEl._activeNode);
+        const files = browserEl?._renderedFiles || [];
+        const file = files[idx];
+        if (file) openGalleryFileDetails(file, browserEl._folderPathLabel || "Studio Gallery", browserEl._activeNode, files, idx);
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      const lb = document.getElementById("galleryLightbox");
+      if (lb && !lb.classList.contains("hidden")) {
+        if (e.key === "Escape") { lb.classList.add("hidden"); return; }
+        if (e.key === "ArrowLeft") { e.preventDefault(); stepGalleryLightbox(-1); return; }
+        if (e.key === "ArrowRight") { e.preventDefault(); stepGalleryLightbox(1); return; }
+      }
+      const drawer = document.getElementById("detailsDrawer");
+      if (!drawer || !drawer.classList.contains("show") || typeof drawer._galleryStep !== "function") return;
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        drawer._galleryStep(-1);
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        drawer._galleryStep(1);
+      }
+    });
+
+    document.getElementById("lightbox-close-btn")?.addEventListener("click", () => {
+      document.getElementById("galleryLightbox")?.classList.add("hidden");
+    });
+    document.getElementById("lightbox-prev-btn")?.addEventListener("click", () => stepGalleryLightbox(-1));
+    document.getElementById("lightbox-next-btn")?.addEventListener("click", () => stepGalleryLightbox(1));
+    document.getElementById("galleryLightbox")?.addEventListener("click", (e) => {
+      if (e.target === e.currentTarget || e.target.classList.contains("lightbox-stage")) {
+        e.currentTarget.classList.add("hidden");
       }
     });
 

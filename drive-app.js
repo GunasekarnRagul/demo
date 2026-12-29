@@ -118,16 +118,42 @@
   }
 
   function getDefaultData() {
+    const names = [
+      "Bridal_Portrait", "Ceremony_Walk", "Golden_Hour_Couple", "Mandap_Decor", "Ring_Exchange",
+      "Candid_Laughter", "First_Dance", "Champagne_Toast", "Sparkler_Exit", "Veil_Detail",
+      "Groom_Prep", "Floral_Arch", "Reception_Hall", "Cake_Cutting", "Sunset_Silhouette",
+      "Courtyard_Candid", "Mehendi_Hands", "Sangeet_Lights", "Haldi_Splash", "Family_Group",
+      "Garden_Portrait", "Balcony_Wide", "Staircase_Pose", "Lantern_Evening", "Bouquet_Toss",
+      "Vintage_Car", "Table_Setting", "Candlelight_Dinner", "Jewelry_Macro", "Twilight_Embrace",
+      "PreWedding_Beach", "PreWedding_Forest", "PreWedding_Cafe", "PreWedding_Rooftop", "PreWedding_Bridge",
+      "Studio_Headshot", "Editorial_Look", "Bridal_Entry", "Groomsmen_Walk", "Bridesmaids_Cheers",
+      "Aisle_Vows", "Confetti_Moment", "Stage_Performance", "Acoustic_Evening", "Final_Frame"
+    ];
+    const items = [
+      { id: "f-1", parentId: "root", type: "folder", name: "Arjun & Meera — Wedding", size: "—", modified: "Today, 10:20 AM", starred: true, shared: true, trashed: false, owner: "Vikram Rao" },
+      { id: "f-2", parentId: "root", type: "folder", name: "Riya — Engagement", size: "—", modified: "Yesterday", starred: false, shared: false, trashed: false, owner: "Vikram Rao" },
+      { id: "f-4", parentId: "root", type: "folder", name: "Pre-Wedding & Portraits", size: "—", modified: "Dec 26", starred: true, shared: false, trashed: false, owner: "Vikram Rao" },
+      { id: "f-3", parentId: "root", type: "folder", name: "Studio Contracts & Invoices", size: "—", modified: "Dec 25", starred: false, shared: false, trashed: false, owner: "Vikram Rao" },
+      { id: "i-pdf-1", parentId: "root", type: "pdf", name: "Album_Proof_Layout_v2.pdf", size: "12.4 MB", modified: "Yesterday", starred: true, shared: true, trashed: false, owner: "Sneha Prakash" }
+    ];
+    names.forEach((n, idx) => {
+      const parentId = idx < 20 ? "f-1" : idx < 35 ? "f-2" : "f-4";
+      items.push({
+        id: `i-${idx + 1}`,
+        parentId,
+        type: "image",
+        name: `${String(idx + 1).padStart(2, "0")}_${n}.jpg`,
+        size: `${(3.2 + (idx % 5) * 0.7).toFixed(1)} MB`,
+        modified: idx < 10 ? "Today" : "Yesterday",
+        starred: idx % 6 === 0,
+        shared: idx < 12,
+        trashed: false,
+        owner: idx % 2 === 0 ? "Sneha Prakash" : "Arun Kumar",
+        src: `https://picsum.photos/seed/studiodrive-photo-${idx + 1}/800/600`
+      });
+    });
     return {
-      items: [
-        { id: "f-1", parentId: "root", type: "folder", name: "Arjun & Meera — Wedding", size: "—", modified: "Today, 10:20 AM", starred: true, shared: true, trashed: false, owner: "Vikram Rao" },
-        { id: "f-2", parentId: "root", type: "folder", name: "Riya — Engagement", size: "—", modified: "Yesterday", starred: false, shared: false, trashed: false, owner: "Vikram Rao" },
-        { id: "f-3", parentId: "root", type: "folder", name: "Studio Contracts & Invoices", size: "—", modified: "Dec 26", starred: false, shared: false, trashed: false, owner: "Vikram Rao" },
-        { id: "i-1", parentId: "f-1", type: "image", name: "Bridal_Portrait_Final.jpg", size: "4.2 MB", modified: "Today, 11:05 AM", starred: true, shared: true, trashed: false, owner: "Sneha Prakash", src: makeSvgThumb("Bridal Portrait Final") },
-        { id: "i-2", parentId: "f-1", type: "image", name: "Ceremony_Walk_4K.jpg", size: "5.8 MB", modified: "Today, 11:12 AM", starred: false, shared: false, trashed: false, owner: "Arun Kumar", src: makeSvgThumb("Ceremony Walk 4K", "#f3f1ed") },
-        { id: "i-3", parentId: "root", type: "pdf", name: "Album_Proof_Layout_v2.pdf", size: "12.4 MB", modified: "Yesterday", starred: true, shared: true, trashed: false, owner: "Sneha Prakash" },
-        { id: "i-4", parentId: "f-2", type: "image", name: "Garden_Portrait_01.jpg", size: "3.9 MB", modified: "Dec 25", starred: false, shared: false, trashed: false, owner: "Ravi Varma", src: makeSvgThumb("Garden Portrait 01", "#eaf4ee") }
-      ],
+      items,
       requests: [
         { id: "req-1", title: "Client Family Reference Photos", createdAt: "Dec 27, 2026", uploads: 3, link: "https://studiodrive.app/req/family-refs" }
       ]
@@ -137,7 +163,10 @@
   function loadData() {
     try {
       const raw = localStorage.getItem(DATA_KEY);
-      if (raw) return JSON.parse(raw);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.items) && parsed.items.length >= 20) return parsed;
+      }
     } catch (_) {}
     const def = getDefaultData();
     saveData(def);
@@ -344,7 +373,7 @@
             <tr>
               <td>
                 <div class="dbx-file-cell" data-open-item="${escapeHtml(item.id)}">
-                  <div class="dbx-file-ico ${item.type === "folder" ? "folder" : ""}">${item.type === "folder" ? "📁" : item.type === "pdf" ? "📄" : "🖼"}</div>
+                  <div class="dbx-file-ico ${item.type === "folder" ? "folder" : ""}">${item.src ? `<img src="${escapeHtml(item.src)}" alt="${escapeHtml(item.name)}" />` : item.type === "folder" ? "📁" : item.type === "pdf" ? "📄" : "🖼"}</div>
                   <div>
                     <b>${escapeHtml(item.name)}</b>
                     <div style="font-size:11px;color:var(--dbx-muted);">${escapeHtml(item.owner || "Studio")}</div>
@@ -375,11 +404,52 @@
     `;
   }
 
-  function openPreviewDrawer(item) {
+  let dbxLightboxState = { list: [], idx: 0 };
+
+  function renderDbxLightbox() {
+    const lb = document.getElementById("dbxLightbox");
+    if (!lb || !dbxLightboxState.list.length) return;
+    const item = dbxLightboxState.list[dbxLightboxState.idx];
+    document.getElementById("dbx-lb-img").src = item.src || "";
+    document.getElementById("dbx-lb-title").textContent = item.name || "Photo";
+    document.getElementById("dbx-lb-counter").textContent = `${dbxLightboxState.idx + 1} / ${dbxLightboxState.list.length}`;
+    const showNav = dbxLightboxState.list.length > 1;
+    document.getElementById("dbx-lb-prev")?.classList.toggle("hidden", !showNav);
+    document.getElementById("dbx-lb-next")?.classList.toggle("hidden", !showNav);
+  }
+
+  function openDbxLightbox(list, idx) {
+    dbxLightboxState = { list: (list || []).filter((x) => x.src), idx: 0 };
+    const target = list && list[idx];
+    const foundIdx = target ? dbxLightboxState.list.findIndex((x) => x.id === target.id) : 0;
+    dbxLightboxState.idx = foundIdx >= 0 ? foundIdx : 0;
+    if (!dbxLightboxState.list.length) return;
+    renderDbxLightbox();
+    document.getElementById("dbxLightbox")?.classList.remove("hidden");
+  }
+
+  function stepDbxLightbox(delta) {
+    if (dbxLightboxState.list.length <= 1) return;
+    dbxLightboxState.idx = (dbxLightboxState.idx + delta + dbxLightboxState.list.length) % dbxLightboxState.list.length;
+    renderDbxLightbox();
+  }
+
+  function openPreviewDrawer(item, itemList) {
+    const list = Array.isArray(itemList) && itemList.length ? itemList : getVisibleItems(loadData()).filter((x) => x.type !== "folder");
+    const idx = Math.max(0, list.findIndex((x) => x.id === item.id));
     document.getElementById("dbx-prev-title").textContent = item.name;
     document.getElementById("dbx-prev-meta").textContent = `${item.size} · Modified ${item.modified}`;
     document.getElementById("dbx-prev-body").innerHTML = `
-      ${item.src ? `<img src="${escapeHtml(item.src)}" alt="${escapeHtml(item.name)}" style="width:100%;border-radius:10px;border:1px solid var(--dbx-line);" />` : `<div style="padding:36px;text-align:center;background:var(--dbx-bg);border-radius:10px;font-size:36px;">${item.type === "pdf" ? "📄" : "📎"}</div>`}
+      ${item.src ? `
+        <div class="dbx-prev-stage">
+          ${list.length > 1 ? `<button type="button" class="dbx-prev-nav prev" id="dbx-prev-arrow-prev" aria-label="Previous file">‹</button>` : ""}
+          <div class="dbx-prev-frame">
+            <img class="dbx-prev-img" id="dbx-prev-img-btn" src="${escapeHtml(item.src)}" alt="${escapeHtml(item.name)}" title="Click for full-screen view" />
+            ${list.length > 1 ? `<span class="dbx-prev-count">${idx + 1} / ${list.length}</span>` : ""}
+          </div>
+          ${list.length > 1 ? `<button type="button" class="dbx-prev-nav next" id="dbx-prev-arrow-next" aria-label="Next file">›</button>` : ""}
+        </div>
+      ` : `<div style="padding:36px;text-align:center;background:var(--dbx-bg);border-radius:10px;font-size:36px;">${item.type === "pdf" ? "📄" : "📎"}</div>`}
       <div style="background:var(--dbx-bg);border:1px solid var(--dbx-line);border-radius:10px;padding:12px;font-size:13px;">
         <div><b>Owner:</b> ${escapeHtml(item.owner || "Vikram Rao")}</div>
         <div style="margin-top:4px;"><b>Sharing:</b> ${item.shared ? "Shared link active" : "Private"}</div>
@@ -390,7 +460,16 @@
         <button type="button" class="dbx-btn light sm" data-share-id="${escapeHtml(item.id)}">↗ Share</button>
       </div>
     `;
-    document.getElementById("dbxPreviewDrawer").classList.add("show");
+    const drawer = document.getElementById("dbxPreviewDrawer");
+    drawer.classList.add("show");
+    drawer._step = (delta) => {
+      if (list.length <= 1) return;
+      const nextIdx = (idx + delta + list.length) % list.length;
+      openPreviewDrawer(list[nextIdx], list);
+    };
+    document.getElementById("dbx-prev-arrow-prev")?.addEventListener("click", () => drawer._step(-1));
+    document.getElementById("dbx-prev-arrow-next")?.addEventListener("click", () => drawer._step(1));
+    document.getElementById("dbx-prev-img-btn")?.addEventListener("click", () => openDbxLightbox(list, idx));
   }
 
   function handleFilesUpload(fileList) {
@@ -611,6 +690,30 @@
       btn.addEventListener("click", () => {
         document.getElementById(btn.dataset.closeDbx)?.classList.remove("show");
       });
+    });
+
+    document.getElementById("dbx-lb-close")?.addEventListener("click", () => {
+      document.getElementById("dbxLightbox")?.classList.add("hidden");
+    });
+    document.getElementById("dbx-lb-prev")?.addEventListener("click", () => stepDbxLightbox(-1));
+    document.getElementById("dbx-lb-next")?.addEventListener("click", () => stepDbxLightbox(1));
+    document.getElementById("dbxLightbox")?.addEventListener("click", (e) => {
+      if (e.target === e.currentTarget || e.target.classList.contains("dbx-lb-stage")) {
+        e.currentTarget.classList.add("hidden");
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      const lb = document.getElementById("dbxLightbox");
+      if (lb && !lb.classList.contains("hidden")) {
+        if (e.key === "Escape") { lb.classList.add("hidden"); return; }
+        if (e.key === "ArrowLeft") { e.preventDefault(); stepDbxLightbox(-1); return; }
+        if (e.key === "ArrowRight") { e.preventDefault(); stepDbxLightbox(1); return; }
+      }
+      const prevDrawer = document.getElementById("dbxPreviewDrawer");
+      if (prevDrawer && prevDrawer.classList.contains("show") && typeof prevDrawer._step === "function") {
+        if (e.key === "ArrowLeft") { e.preventDefault(); prevDrawer._step(-1); }
+        else if (e.key === "ArrowRight") { e.preventDefault(); prevDrawer._step(1); }
+      }
     });
 
     // --- StudioPro Client Link Security Gate, Draw & Feedback Sync ---
